@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>Clear design system audit</title>
+<meta name="claude:search" content="Audit of the Clear journaling prototype's design system: typography, icons, buttons and links, spacing, corners and colour, with a proposed tighter set of values and a fix order.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..500,100;1,9..144,300..500,100&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F5F4; --surface:#FFFFFF; --sunk:#E9EEEC; --line:#D3DBD8; --line-2:#E3E9E6;
+  --text:#141C1A; --muted:#52605C; --faint:#74827E;
+  --accent:#0E6F68; --accent-bg:#DBEFEC;
+  --good:#1A7046; --good-bg:#DCF0E4;
+  --warn:#8A5300; --warn-bg:#FAE9CC;
+  --bad:#AD281E; --bad-bg:#FADFDB;
+  --a-base:#F2F3EE; --a-g0:#C4E3E4; --a-g1:#C9DDF4; --a-g2:#D3EACD;
+  --a-ink:#1F3538; --a-mute:#48605F; --a-link:#1B5F62;
+  --a-paper:#FDFCF7; --a-pink:#22343A; --a-pmute:#5C6F70; --a-fold:#96CDC6;
+  --a-glass:rgba(255,255,255,.46); --a-glass-line:rgba(255,255,255,.72);
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --app-serif:"Fraunces",Georgia,serif;
+  --app-sans:"Figtree",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1312; --surface:#151C1B; --sunk:#1C2524; --line:#2C3836; --line-2:#222C2A;
+    --text:#E7EDEB; --muted:#9DABA7; --faint:#7A8884;
+    --accent:#5CCFC4; --accent-bg:#11302D;
+    --good:#66C793; --good-bg:#132E22;
+    --warn:#E5B05A; --warn-bg:#33270F;
+    --bad:#F3968D; --bad-bg:#391A17;
+    --a-base:#0F2428; --a-g0:#1A3D43; --a-g1:#243F5E; --a-g2:#1F4A40;
+    --a-ink:#EAF1EF; --a-mute:#C8D5D5; --a-link:#9BD8D3;
+    --a-paper:#D3DDDB; --a-pink:#1C2C31; --a-pmute:#495C60; --a-fold:#7FBFBB;
+    --a-glass:rgba(255,255,255,.09); --a-glass-line:rgba(255,255,255,.17);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1312; --surface:#151C1B; --sunk:#1C2524; --line:#2C3836; --line-2:#222C2A;
+  --text:#E7EDEB; --muted:#9DABA7; --faint:#7A8884;
+  --accent:#5CCFC4; --accent-bg:#11302D;
+  --good:#66C793; --good-bg:#132E22;
+  --warn:#E5B05A; --warn-bg:#33270F;
+  --bad:#F3968D; --bad-bg:#391A17;
+  --a-base:#0F2428; --a-g0:#1A3D43; --a-g1:#243F5E; --a-g2:#1F4A40;
+  --a-ink:#EAF1EF; --a-mute:#C8D5D5; --a-link:#9BD8D3;
+  --a-paper:#D3DDDB; --a-pink:#1C2C31; --a-pmute:#495C60; --a-fold:#7FBFBB;
+  --a-glass:rgba(255,255,255,.09); --a-glass-line:rgba(255,255,255,.17);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 var(--sans)}
+.wrap{max-width:1080px;margin:0 auto;padding:56px 24px 96px}
+h1,h2,h3,h4,p,figure,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+em{font-style:italic}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* top */
+.eyebrow{font:500 12px/1.4 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{font:600 44px/1.05 var(--sans);letter-spacing:-.02em;margin-top:14px}
+.verdict{font:500 24px/1.3 var(--sans);letter-spacing:-.01em;max-width:30ch;margin-top:28px;text-wrap:balance}
+.lede{max-width:66ch;margin-top:14px;color:var(--muted)}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
+.jump a{font:500 13px/1 var(--sans);color:var(--text);text-decoration:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 13px}
+.jump a:hover{border-color:var(--accent);color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* tally */
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:36px}
+.tally div{background:var(--surface);padding:18px 20px 16px}
+.tally dt{font:500 13px/1.3 var(--sans);color:var(--muted)}
+.tally dd{margin:8px 0 0;display:flex;align-items:baseline;gap:10px;font:500 30px/1 var(--mono);font-variant-numeric:tabular-nums}
+.tally dd .to{font-size:16px;color:var(--faint)}
+.tally dd b{font-weight:500;color:var(--accent)}
+.tally small{display:block;margin-top:8px;font:400 12px/1.35 var(--sans);color:var(--faint)}
+.keyline{margin-top:10px;font-size:13px;color:var(--faint)}
+
+/* sections */
+section{margin-top:84px}
+.sec-h{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.sec-h .n{font:500 13px/1 var(--mono);color:var(--faint)}
+h2{font:600 30px/1.15 var(--sans);letter-spacing:-.015em}
+.status{font:600 11px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:6px;white-space:nowrap}
+.status.sound{color:var(--good);background:var(--good-bg)}
+.status.close{color:var(--warn);background:var(--warn-bg)}
+.status.work{color:var(--bad);background:var(--bad-bg)}
+.sec-lede{max-width:68ch;margin-top:14px;color:var(--muted)}
+.sec-lede b,.lede b{color:var(--text);font-weight:600}
+h3{font:600 15px/1.3 var(--sans);letter-spacing:.01em;margin:40px 0 14px}
+h3 small{font-weight:400;color:var(--faint);font-size:13px;margin-left:8px}
+.note{font-size:13px;color:var(--faint);margin-top:10px;max-width:76ch}
+
+/* scorecard */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font:500 11px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--faint);text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 16px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.k{font-weight:500;white-space:nowrap}
+td.dim{color:var(--muted)}
+.flag{color:var(--bad);font-weight:500}
+.hl{background:var(--warn-bg);border-radius:4px;padding:1px 5px;color:var(--warn);font-weight:500}
+.yes{color:var(--good);font-weight:600}
+.part{color:var(--warn);font-weight:600}
+.no{color:var(--bad);font-weight:600}
+
+/* findings */
+.findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:14px}
+.finding{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--faint);border-radius:4px 14px 14px 4px;padding:16px 18px 16px 18px}
+.finding.high{border-left-color:var(--bad)}
+.finding.med{border-left-color:var(--warn)}
+.finding header{display:flex;gap:10px;align-items:baseline}
+.sev{font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint);flex:none;width:44px}
+.high .sev{color:var(--bad)} .med .sev{color:var(--warn)}
+h4{font:600 16px/1.3 var(--sans)}
+.finding p{margin:8px 0 0 54px;font-size:14px;line-height:1.5;color:var(--muted)}
+.finding p.ev{font:400 12.5px/1.5 var(--mono);color:var(--text)}
+.sound-list{display:grid;gap:6px;margin-top:4px;font-size:14px;color:var(--muted)}
+.sound-list li{padding-left:22px;position:relative}
+.sound-list li::before{content:"";position:absolute;left:2px;top:.5em;width:10px;height:5px;border-left:2px solid var(--good);border-bottom:2px solid var(--good);transform:rotate(-45deg)}
+
+/* type ladders */
+.ladder{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 18px;padding:24px;overflow-x:auto}
+.ladder+.ladder{border-top:1px solid var(--line-2)}
+.lab{flex:0 0 100%;font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.rung{display:grid;gap:8px;justify-items:start}
+.rung .aa{line-height:1;color:var(--text)}
+.rung .px{font:500 12px/1 var(--mono);color:var(--muted)}
+.pair{position:relative;display:flex;align-items:flex-end;gap:14px;padding:12px 12px 10px;border:1.5px dashed var(--bad);border-radius:12px;margin-top:14px}
+.pair::before{content:attr(data-gap);position:absolute;top:-9px;left:10px;background:var(--surface);padding:0 6px;font:500 11px/16px var(--mono);color:var(--bad);white-space:nowrap}
+.fr{font-family:var(--app-serif);font-variation-settings:"SOFT" 100;font-weight:300}
+.fg{font-family:var(--app-sans)}
+.lhs{display:flex;flex-wrap:wrap;gap:8px;padding:20px 24px}
+.lhs span{font:500 13px/1 var(--mono);padding:8px 10px;border-radius:8px;border:1px solid var(--line);color:var(--muted)}
+.lhs span.keep{border-color:var(--accent);color:var(--accent);background:var(--accent-bg)}
+td.sample{min-width:230px;max-width:420px;color:var(--text)}
+td.sample .fr em{font-style:italic}
+
+/* app stage */
+.stage{background:
+  radial-gradient(90% 80% at 0% 0%,var(--a-g0),transparent 62%),
+  radial-gradient(90% 80% at 100% 8%,var(--a-g1),transparent 62%),
+  radial-gradient(110% 90% at 50% 105%,var(--a-g2),transparent 66%),
+  var(--a-base);
+  color:var(--a-ink);border:1px solid var(--line);border-radius:16px;padding:28px 24px}
+.specs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:34px 22px;align-items:end}
+.spec{display:grid;gap:12px;justify-items:start;min-width:0}
+.spec.wide{grid-column:span 2}
+@media (max-width:520px){.spec.wide{grid-column:auto}}
+.tap{display:inline-grid;place-items:center;min-height:44px;max-width:100%}
+.tap.short{min-width:44px;outline:1.5px dashed var(--bad);border-radius:6px}
+.spec figcaption{display:grid;gap:3px;font:400 12.5px/1.35 var(--sans);color:var(--a-mute)}
+.spec figcaption b{font-weight:600;font-size:13.5px;color:var(--a-ink)}
+.spec figcaption .mono{font-size:12px}
+.spec figcaption .x{color:var(--bad);font-weight:600}
+.stage-key{margin-top:26px;padding-top:14px;border-top:1px solid var(--a-glass-line);font:400 12.5px/1.4 var(--sans);color:var(--a-mute);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.stage-key i{display:inline-block;width:26px;height:14px;outline:1.5px dashed var(--bad);border-radius:4px}
+
+.c-glass{background:var(--a-glass);border:1px solid var(--a-glass-line);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
+.c-primary,.c-outline{width:280px;max-width:100%;border-radius:28px;display:grid;place-items:center;font:600 17px var(--app-sans)}
+.c-primary{height:56px;background:var(--a-ink);color:var(--a-base)}
+.c-outline{height:52px;border:1.5px solid var(--a-ink);color:var(--a-ink)}
+.c-gotop{height:42px;padding:0 18px;border-radius:21px;background:var(--a-ink);color:var(--a-base);font:600 15px var(--app-sans);display:grid;place-items:center}
+.c-chip{height:40px;padding:0 12px;border-radius:20px;font:500 14px var(--app-sans);color:var(--a-ink);display:grid;place-items:center}
+.c-pill{height:50px;width:106px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--app-sans);color:var(--a-ink)}
+.c-pill i{width:10px;height:10px;border-radius:50%;background:var(--a-fold)}
+.c-m{width:104px;height:74px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--a-ink)}
+.c-m b{font:380 19px/1 var(--app-serif);font-variation-settings:"SOFT" 100}
+.c-m span{font:600 10px/1 var(--app-sans);letter-spacing:.1em;text-transform:uppercase;color:var(--a-mute)}
+.c-row{width:330px;max-width:100%;min-height:70px;display:grid;grid-template-columns:auto minmax(0,1fr) 20px;gap:14px;align-items:center;border-radius:22px;padding:12px 14px 12px 18px;color:var(--a-ink)}
+.c-row .ic{width:32px;height:40px;display:grid;place-items:center}
+.c-row b{display:block;font:500 17px/1.25 var(--app-sans)}
+.c-row span span{display:block;font:400 14px/1.35 var(--app-sans);color:var(--a-mute)}
+.c-opt{width:330px;max-width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;padding:13px 16px;font:500 16px var(--app-sans);color:var(--a-ink)}
+.c-opt span{font:400 14px var(--app-sans);color:var(--a-mute)}
+.c-icon{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:var(--a-ink)}
+.c-icon.sm{width:40px;height:40px;color:var(--a-pmute);background:var(--a-paper)}
+.c-back{display:flex;align-items:center;gap:2px;height:44px;padding-right:10px;color:var(--a-ink);font:500 16px var(--app-sans)}
+.c-link{display:flex;align-items:center;min-height:44px;padding:0 6px;color:var(--a-link);font:500 15px var(--app-sans);text-decoration:underline;text-underline-offset:3px}
+.c-link.ink{color:var(--a-ink)}
+.c-ptxt{display:flex;align-items:center;height:30px;padding:0 10px;border-radius:4px;background:var(--a-paper);color:var(--a-pmute);font:500 13px var(--app-sans);letter-spacing:.01em;text-decoration:underline;text-underline-offset:3px}
+.stage svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+/* icons */
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:26px 10px}
+.ico{display:grid;gap:10px;justify-items:center;text-align:center}
+.ico .real{height:30px;display:grid;place-items:center}
+.ico .big{height:84px;display:grid;place-items:center}
+.ico figcaption{font:400 12px/1.35 var(--sans);color:var(--a-mute)}
+.ico figcaption b{display:block;font-weight:600;color:var(--a-ink);font-size:13px}
+.thick{display:inline-block;vertical-align:middle;width:44px;background:var(--text);border-radius:99px;margin-right:10px}
+
+/* spacing */
+.bars{columns:2;column-gap:40px;padding:22px 24px}
+@media (max-width:700px){.bars{columns:1}}
+.bar{display:grid;grid-template-columns:44px 1fr 28px;gap:10px;align-items:center;height:24px;break-inside:avoid}
+.bar .v{font:500 12.5px/1 var(--mono);text-align:right;color:var(--muted)}
+.bar .t{height:10px;border-radius:2px;background:var(--faint);opacity:.55;width:calc(var(--n)/28*100%);min-width:3px}
+.bar.on .t{background:var(--accent);opacity:1}
+.bar.on .v{color:var(--text)}
+.bar .c{font:400 12px/1 var(--mono);color:var(--faint)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;padding:0 24px 20px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:2px;margin-right:6px;background:var(--faint);opacity:.55;vertical-align:baseline}
+.legend i.on{background:var(--accent);opacity:1}
+.edges{display:grid;gap:14px;padding:22px 24px}
+.edge{display:grid;grid-template-columns:110px 130px 1fr;gap:18px;align-items:center}
+@media (max-width:560px){.edge{grid-template-columns:90px 110px 1fr;gap:10px}}
+.edge .scr{font-weight:500;font-size:14px}
+.edge .viz{border-left:2px solid var(--text);background:var(--sunk);display:grid;gap:3px;padding:5px 0}
+.edge .viz i{display:block;height:6px;background:var(--accent);margin-left:calc(var(--m)*3px)}
+.edge .vals{font:400 12.5px/1.5 var(--mono);color:var(--muted)}
+.edge .vals b{color:var(--text);font-weight:500}
+
+/* corners */
+.corners{display:flex;flex-wrap:wrap;gap:22px 18px;padding:24px}
+.corner{width:86px;font:400 12px/1.35 var(--sans);color:var(--muted)}
+.corner i{display:block;width:64px;height:64px;border-top:2px solid var(--text);border-left:2px solid var(--text);border-top-left-radius:var(--r);background:linear-gradient(135deg,var(--sunk),transparent 70%);margin-bottom:10px}
+.corner b{display:block;font:500 13px/1.2 var(--mono);color:var(--text)}
+
+/* proposal */
+.arrow{color:var(--faint);padding:0 4px}
+td .now{display:block;min-width:170px;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+td .new{display:block;min-width:130px;font-family:var(--mono);font-size:13px;color:var(--accent);font-weight:500}
+.steps{display:grid;gap:10px;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr auto;gap:14px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.steps li::before{content:counter(s);font:500 14px/24px var(--mono);color:var(--faint)}
+.steps b{display:block;font-weight:600}
+.steps span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.risk{font:600 11px/1 var(--sans);letter-spacing:.05em;text-transform:uppercase;padding:6px 9px;border-radius:6px;white-space:nowrap;margin-top:2px}
+.risk.low{color:var(--good);background:var(--good-bg)}
+.risk.mid{color:var(--warn);background:var(--warn-bg)}
+.asks{display:grid;gap:8px;font-size:15px}
+.asks li{padding:12px 16px;border:1px dashed var(--line);border-radius:12px;background:var(--surface)}
+.asks b{font-weight:600}
+footer{margin-top:84px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--faint);max-width:80ch}
+footer p+p{margin-top:8px}
+@media (max-width:640px){
+  .wrap{padding:36px 16px 72px}
+  h1{font-size:34px}.verdict{font-size:21px}h2{font-size:25px}
+  section{margin-top:64px}
+  .finding p{margin-left:0}
+  .steps li{grid-template-columns:24px 1fr}
+  .steps .risk{grid-column:2;justify-self:start}
+}
+.update{padding:20px 22px 22px;margin-top:28px;border-color:var(--accent)}
+.update .up-h{font:600 18px/1.3 var(--sans);margin-top:8px;max-width:48ch}
+.up-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;margin-top:16px}
+.update h3{margin:0 0 8px}
+.update ul{list-style:disc;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.45;color:var(--muted)}
+.update li b{color:var(--text);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">Clear redesign · prototype version 15 · measured 25 December 2026</p>
+  <h1>Design system audit</h1>
+  <p class="verdict">Clear has a consistent look. It does not have a system yet.</p>
+  <p class="lede">The building blocks are sound: two typefaces with separate jobs, one icon style, one solid button per screen, and every colour named. But almost every <b>size</b> was typed by hand for the screen it sits on, so near-identical values have piled up. That is the “too much differentiation” you suspected. Sections 01 to 07 describe version 15, as the record of what was found. Version 16 has since fixed most of it.</p>
+  <div class="card update" id="update">
+    <p class="eyebrow">Update · version 27 · 25 December 2026</p>
+    <p class="up-h">Every row of the proposed system is now built. What is left is small.</p>
+    <div class="up-cols">
+      <div><h3>Built and measured in versions 16 to 27</h3><ul>
+        <li><b>Type sizes: 19 → 8, all even.</b> Serif 56&nbsp;· 44&nbsp;· 28&nbsp;· 20&nbsp;· 16. Sans 16&nbsp;· 14&nbsp;· 12.</li>
+        <li><b>Line spacings: 12 → 3.</b> 1.1&nbsp;· 1.3&nbsp;· 1.4. Version&nbsp;21 retired 1.0, so one fewer than the target of 4.</li>
+        <li><b>Tappable heights: 10 → 3.</b> 44&nbsp;· 56&nbsp;· 72. “Hide prompt” and the refresh arrow keep their look and gain a 44px touch area.</li>
+        <li><b>Icons: 4 sizes → 2,</b> with one 1.5px line.</li>
+        <li><b>Corners: 13 → 5.</b> Round&nbsp;· 28&nbsp;· 20&nbsp;· 12&nbsp;· 6.</li>
+        <li><b>Side margins: 6 → 2.</b> 24 for content, 12 for the paper and top bar. Headings, buttons, cards and sheets share one left edge, and main buttons are 345 wide on every screen. Version&nbsp;17.</li>
+        <li><b>Spacing: 24 values → one scale.</b> 4&nbsp;· 8&nbsp;· 12&nbsp;· 16&nbsp;· 20&nbsp;· 24&nbsp;· 32. Gaps, padding and margins use 4 to 24; nothing needs 32 yet. Stacked buttons, cards and rows sit 12 apart. Version&nbsp;17.</li>
+        <li><b>Sheet headings: 20 underneath.</b> The gap was 12, the same as between list items, so the heading read as part of the list. Very short screens keep 12. Version&nbsp;18.</li>
+        <li><b>One pressed style.</b> Every control in the app dims to 60% while it is held down, the main button included. Fixes C6. Version&nbsp;19.</li>
+        <li><b>Links sit 12 under their button.</b> The words were about 16 below; the touch area is still 44. The same holds under the way cards and the countdown. Version&nbsp;20.</li>
+        <li><b>Text styles: 34 → 15.</b> Version&nbsp;20 still measured 24. Seven were single-line labels with no line spacing set; the rest were weight or line spacing drifting inside one size. Every label now uses 1.3. Three small changes can be seen: the time on the home card went from light to regular weight, the waiting-list footnote from 1.4 to 1.3, and “that time has passed” from medium to regular. Version&nbsp;21.</li>
+        <li><b>The line under the paper sits 24 below it, in every state.</b> It was 12 at rest, 27 to 32 in the countdown after a swipe up and 5 to 10 after a swipe down, because the paper lifted or dropped when the countdown began. The paper now stays where it rests. Version&nbsp;24.</li>
+        <li><b>Scrolled entry text stops 18 under “Hide prompt”.</b> It was cut 6 under the link, while the first line rests 18 under it. The 12 gap now belongs to the prompt, not the entry, so the resting look did not change. Version&nbsp;25.</li>
+        <li><b>Scrolled entry text fades out under the prompt.</b> It was sliced through its letters at a hard edge. It now fades over 24, and the fade grows with the scroll, so nothing is faded at rest. Version&nbsp;26.</li>
+        <li><b>Fade lengths: 2 → 1.</b> The row of ways faded over 32 at its sides, the entry text over 24. Both are 24 now. That is also the side margin, so a card resting at the margin stays solid. Version&nbsp;27.</li>
+        <li>Every one of these is now a named value, used everywhere.</li>
+      </ul></div>
+      <div><h3>Decided by you</h3><ul>
+        <li>Type sizes are even numbers. Entry text is 16.</li>
+        <li>Fewer sizes wins: mood buttons stay 14, the welcome lead folds into 16.</li>
+        <li>“Write another” stays the main button on the done screen.</li>
+        <li>Sheets keep the solid button as the way out.</li>
+        <li>The placeholder stays faint, on purpose.</li>
+        <li>Both the side margins and the spacing scale go in.</li>
+        <li>Step and sheet headings stay at 28, not 32.</li>
+        <li>20 under every sheet heading.</li>
+        <li>“Back” in the time picker stays a link under the button, moved closer to it: 12, your in-between of 16 and 8. Finding C5 is closed as deliberate.</li>
+        <li>Yes to one pressed style for every control.</li>
+        <li>Trim the text styles to the 14 drawn.</li>
+        <li>The gap under the paper follows the countdown picture you sent: 24, the nearest value on the scale.</li>
+        <li>The hint’s first line under the paper stays semibold. The first count missed it, so the app settles at 15 text styles, one over the 14 drawn. The 12 first hoped for would mean merging styles that do different jobs.</li>
+        <li>No extra room under “Hide prompt” at rest: the version&nbsp;25 look is right.</li>
+        <li>A soft fade under the prompt, without blur.</li>
+        <li>One fade length: 24 on the row of ways too.</li>
+      </ul></div>
+      <div><h3>Still open</h3><ul>
+        <li><b>Three deliberate exceptions:</b> gesture labels on the way cards use tighter letter spacing so “Swipe down” fits; time options drop to 48px on short screens; iPhone imitations (status bar, time wheels, Face ID, notification) keep Apple’s sizes.</li>
+        <li><b>A few hand-placed numbers stay as typed:</b> the offsets that centre the circle and the lock, and the small nudges that line the prompt up with its refresh arrow.</li>
+        <li><b>Very narrow phones:</b> under 366px wide (narrower than any current iPhone) the draft’s detail line wraps to two lines.</li>
+      </ul></div>
+    </div>
+  </div>
+  <nav class="jump" aria-label="Sections">
+    <a href="#rules">Am I following your rules?</a>
+    <a href="#type">Typography</a>
+    <a href="#icons">Icons</a>
+    <a href="#ctas">Buttons and links</a>
+    <a href="#space">Spacing</a>
+    <a href="#corners">Corners</a>
+    <a href="#colour">Colour</a>
+    <a href="#proposal">Proposed system</a>
+    <a href="#order">Fix order</a>
+  </nav>
+
+  <dl class="tally">
+    <div><dt>Text styles</dt><dd>34 <span class="to">→</span> <b>12</b></dd><small>Each mix of typeface, size, weight and line spacing</small></div>
+    <div><dt>Type sizes</dt><dd>19 <span class="to">→</span> <b>8</b></dd><small>11 serif and 8 sans, logo left out</small></div>
+    <div><dt>Line spacings</dt><dd>12 <span class="to">→</span> <b>4</b></dd><small>Plus text where none was set</small></div>
+    <div><dt>Tappable heights</dt><dd>10 <span class="to">→</span> <b>3</b></dd><small>From 30px to 74px</small></div>
+    <div><dt>Corner sizes</dt><dd>13 <span class="to">→</span> <b>5</b></dd><small>Four of them for “fully round”</small></div>
+    <div><dt>Spacing values</dt><dd>24 <span class="to">→</span> <b>7</b></dd><small>Gaps, padding and margins</small></div>
+    <div><dt>Side margins</dt><dd>6 <span class="to">→</span> <b>2</b></dd><small>Distance from the screen edge</small></div>
+    <div><dt>Icon sizes</dt><dd>4 <span class="to">→</span> <b>2</b></dd><small>And three line weights</small></div>
+  </dl>
+  <p class="keyline">First number: how many different values version 15 used. Second: the target. The update above says which targets versions 16 to 24 have reached.</p>
+</header>
+
+<!-- ============ RULES ============ -->
+<section id="rules">
+  <div class="sec-h"><span class="n">01</span><h2>Am I following your rules?</h2></div>
+  <p class="sec-lede"><b>For components, mostly yes. For values, no.</b> You set rules about which kind of button or text goes where, and those have largely held. What was never set is the list of allowed sizes, so I picked one by eye each time.</p>
+  <h3>Rules you gave me, checked against version 15</h3>
+  <div class="card scroll">
+  <table>
+    <thead><tr><th>Your rule</th><th>Held?</th><th>What I found</th></tr></thead>
+    <tbody>
+      <tr><td class="k">One design system, no one-off styles</td><td><span class="part">Partly</span></td><td class="dim">Two components still come in two versions: mood buttons and text buttons (C3, C5). Stray <em>values</em> are the bigger problem, and the rest of this page shows them.</td></tr>
+      <tr><td class="k">Only the main button is solid</td><td><span class="yes">Yes</span></td><td class="dim">One solid button per screen and per sheet. But on three sheets the solid button is the way out (“Close”, “Never mind”). See finding C4.</td></tr>
+      <tr><td class="k">Frosted only on small controls and cards</td><td><span class="yes">Yes</span></td><td class="dim">Icon buttons, mood buttons, way cards, entry rows and the waiting card. No full-width frosted button.</td></tr>
+      <tr><td class="k">“Talk to someone now” is the one help wording</td><td><span class="yes">Yes</span></td><td class="dim">Three places, same words. The sheet title stays “Talk to someone”.</td></tr>
+      <tr><td class="k">Headings need more room between lines</td><td><span class="no">No</span></td><td class="dim">I fixed the welcome heading (1.1) and left the other five heading styles tight (0.98 to 1.04). See T2.</td></tr>
+      <tr><td class="k">One 12px rhythm on the write screen</td><td><span class="part">Bent</span></td><td class="dim">Versions 14 and 15 added 13px, 6.4px and 1.4px nudges to keep the prompt in place. See S4.</td></tr>
+      <tr><td class="k">Mood buttons: 14px text, at least 40px tall</td><td><span class="part">Partly</span></td><td class="dim">True on the feeling screen (40px). The same kind of button on the done screen is 50px. See C3.</td></tr>
+      <tr><td class="k">Say “entry”, never “page”</td><td><span class="yes">Yes</span></td><td class="dim">“Page” does not appear anywhere in the app’s wording.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<!-- ============ TYPE ============ -->
+<section id="type">
+  <div class="sec-h"><span class="n">02</span><h2>Typography</h2><span class="status work">Needs work</span></div>
+  <p class="sec-lede"><b>The typefaces are used with discipline. The sizes are not.</b> There are 34 different text styles where about 12 would do, and most of the extras sit one or two pixels from a neighbour.</p>
+
+  <h3>What is sound</h3>
+  <ul class="sound-list">
+    <li>Fraunces (serif) is only used for what the person feels or writes: headings, the prompt, the entry. Figtree (sans) is only used for the interface. I found no exception.</li>
+    <li>Weights are restrained: Figtree 400, 500 and 600; Fraunces 300 and 380.</li>
+    <li>The italic word in each heading is applied the same way on every screen.</li>
+  </ul>
+
+  <h3>Every size in use <small>drawn at true size; dashed boxes mark sizes too close to tell apart</small></h3>
+  <div class="card">
+    <div class="ladder">
+      <span class="lab">Fraunces · 11 sizes</span>
+      <div class="pair" data-gap="4px apart">
+        <div class="rung"><span class="aa fr" style="font-size:58px">Aa</span><span class="px">58</span></div>
+        <div class="rung"><span class="aa fr" style="font-size:54px">Aa</span><span class="px">54</span></div>
+      </div>
+      <div class="pair" data-gap="1px apart">
+        <div class="rung"><span class="aa fr" style="font-size:46px">Aa</span><span class="px">46</span></div>
+        <div class="rung"><span class="aa fr" style="font-size:45px">Aa</span><span class="px">45</span></div>
+      </div>
+      <div class="pair" data-gap="3px apart">
+        <div class="rung"><span class="aa fr" style="font-size:33px">Aa</span><span class="px">33</span></div>
+        <div class="rung"><span class="aa fr" style="font-size:30px">Aa</span><span class="px">30</span></div>
+      </div>
+      <div class="pair" data-gap="1px apart">
+        <div class="rung"><span class="aa fr" style="font-size:28px">Aa</span><span class="px">28</span></div>
+        <div class="rung"><span class="aa fr" style="font-size:27px">Aa</span><span class="px">27</span></div>
+      </div>
+      <div class="rung"><span class="aa fr" style="font-size:22px">Aa</span><span class="px">22</span></div>
+      <div class="rung"><span class="aa fr" style="font-size:19px;font-weight:380">Aa</span><span class="px">19</span></div>
+      <div class="rung"><span class="aa fr" style="font-size:17px;font-weight:380">Aa</span><span class="px">17</span></div>
+    </div>
+    <div class="ladder">
+      <span class="lab">Figtree · 8 sizes</span>
+      <div class="rung"><span class="aa fg" style="font-size:19px">Aa</span><span class="px">19</span></div>
+      <div class="pair" data-gap="five sizes within 4px">
+        <div class="rung"><span class="aa fg" style="font-size:17px">Aa</span><span class="px">17</span></div>
+        <div class="rung"><span class="aa fg" style="font-size:16px">Aa</span><span class="px">16</span></div>
+        <div class="rung"><span class="aa fg" style="font-size:15px">Aa</span><span class="px">15</span></div>
+        <div class="rung"><span class="aa fg" style="font-size:14px">Aa</span><span class="px">14</span></div>
+        <div class="rung"><span class="aa fg" style="font-size:13px">Aa</span><span class="px">13</span></div>
+      </div>
+      <div class="pair" data-gap="1px apart">
+        <div class="rung"><span class="aa fg" style="font-size:11px;font-weight:600">AA</span><span class="px">11</span></div>
+        <div class="rung"><span class="aa fg" style="font-size:10px;font-weight:600">AA</span><span class="px">10</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Findings</h3>
+  <div class="findings">
+    <article class="finding high"><header><span class="sev">High</span><h4>T1 · Six heading sizes do three jobs</h4></header>
+      <p>Each screen’s heading was sized on its own. 46 and 45 cannot be told apart, and nobody would notice 58 against 54 unless the screens were side by side. Three sizes would cover it: a big statement, a screen title, a sheet title.</p>
+      <p class="ev">done 58&nbsp;· held 54&nbsp;· waiting list 46&nbsp;· welcome 45&nbsp;· steps 33&nbsp;· sheets 30</p></article>
+    <article class="finding high"><header><span class="sev">High</span><h4>T2 · Your line-spacing fix reached one heading</h4></header>
+      <p>You said the lines of the welcome heading sat too close. I opened that one up to 1.1 and left the other five heading styles as they were. The fix should have gone to the heading style, not to one screen.</p>
+      <p class="ev">welcome 1.1&nbsp;· done, held, waiting 0.98&nbsp;· steps 1.02&nbsp;· sheets 1.04</p></article>
+    <article class="finding med"><header><span class="sev">Med</span><h4>T3 · Interface text: five sizes within 4px</h4></header>
+      <p>17, 16, 15, 14 and 13 are all in use, and the same job gets different sizes. The line under a heading is 16 on four screens and 15 on welcome. Paragraphs in sheets are spaced 1.5, the privacy list 1.45. Detail text at 14 has three line spacings.</p>
+      <p class="ev">sub-line 16 / 15&nbsp;· sheet text 15 at 1.5 / 1.45&nbsp;· details 14 at 1.35 / 1.4 / 1.45</p></article>
+    <article class="finding med"><header><span class="sev">Med</span><h4>T4 · Twelve line spacings, plus “not set”</h4></header>
+      <p>Four would do: one for single lines, one for headings, one for short interface text, one for reading. Buttons and links have none set, so the browser decides. Heading letter-spacing also comes in two near-identical values.</p>
+      <p class="ev">0.98&nbsp;· 1&nbsp;· 1.02&nbsp;· 1.04&nbsp;· 1.1&nbsp;· 1.2&nbsp;· 1.25&nbsp;· 1.3&nbsp;· 1.35&nbsp;· 1.4&nbsp;· 1.45&nbsp;· 1.5</p></article>
+    <article class="finding"><header><span class="sev">Low</span><h4>T5 · Two small-caps labels, one of them 10px</h4></header>
+      <p>Section labels are 11px; the gesture words on the way cards (“Hold”, “Swipe up”) are 10px with different letter-spacing. Same idea, two recipes, and 10px is smaller than I would ship on a phone.</p>
+      <p class="ev">11px, spaced .14em (6 uses)&nbsp;· 10px, spaced .1em (5 uses)</p></article>
+    <article class="finding"><header><span class="sev">Low</span><h4>T6 · Only two headings shrink on small phones</h4></header>
+      <p>The welcome and step headings scale down with the screen. The done, held, waiting and sheet headings stay fixed. This is why small phones needed separate fixes in versions 12 and 15.</p>
+      <p class="ev">welcome 36 to 45&nbsp;· steps 27 to 33&nbsp;· others fixed</p></article>
+  </div>
+
+  <h3>Full list: Fraunces <small>samples at true size and line spacing</small></h3>
+  <div class="card scroll"><table>
+    <thead><tr><th>Sample</th><th>Used for</th><th class="num">Size</th><th class="num">Weight</th><th class="num">Line spacing</th><th class="num">Uses</th></tr></thead>
+    <tbody><tr><td class="sample"><span class="fr" style="display:block;font-size:60px;font-weight:360;line-height:1;letter-spacing:-2.1px">clear</span></td><td class="dim">Logo word (part of the logo, not the scale)</td><td class="num">60</td><td class="num">360</td><td class="num">1</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fr" style="display:block;font-size:58px;font-weight:300;line-height:0.98;letter-spacing:-1.276px">It’s <em>gone.</em></span></td><td class="dim">Heading, done screen</td><td class="num">58</td><td class="num">300</td><td class="num flag">0.98</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fr" style="display:block;font-size:54px;font-weight:300;line-height:0.98;letter-spacing:-1.188px">Held until <em>tonight.</em></span></td><td class="dim">Heading, held screen</td><td class="num">54</td><td class="num">300</td><td class="num flag">0.98</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fr" style="display:block;font-size:46px;font-weight:300;line-height:0.98;letter-spacing:-1.012px">Your <em>entries</em></span></td><td class="dim">Heading, waiting list</td><td class="num">46</td><td class="num">300</td><td class="num flag">0.98</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fr" style="display:block;font-size:45px;font-weight:300;line-height:1.1;letter-spacing:-0.99px">A space to <em>feel lighter</em></span></td><td class="dim">Heading, welcome</td><td class="num">45</td><td class="num">300</td><td class="num">1.1</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fr" style="display:block;font-size:33px;font-weight:300;line-height:1.02;letter-spacing:-0.726px">How are you <em>feeling?</em></span></td><td class="dim">Headings, the two steps</td><td class="num">33</td><td class="num">300</td><td class="num flag">1.02</td><td class="num">2</td></tr>
+<tr><td class="sample"><span class="fr" style="display:block;font-size:30px;font-weight:300;line-height:1.04;letter-spacing:-0.6px">Talk to <em>someone</em></span></td><td class="dim">Headings, sheets</td><td class="num">30</td><td class="num">300</td><td class="num flag">1.04</td><td class="num">5</td></tr>
+<tr><td class="sample"><span class="fr" style="display:block;font-size:28px;font-weight:300;line-height:1.1"><em>What’s weighing on you?</em></span></td><td class="dim">Writing prompt</td><td class="num">28</td><td class="num">300</td><td class="num">1.1</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fr" style="display:block;font-size:27px;font-weight:300;line-height:1">3</span></td><td class="dim">Countdown number</td><td class="num">27</td><td class="num">300</td><td class="num">1</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fr" style="display:block;font-size:22px;font-weight:300;line-height:1.2">Next: tonight, 10:00 p.m.</span></td><td class="dim">Time on the waiting card</td><td class="num">22</td><td class="num">300</td><td class="num">1.2</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fr" style="display:block;font-size:19px;font-weight:380;line-height:1">Dissolve</span></td><td class="dim">Names of the five ways</td><td class="num">19</td><td class="num">380</td><td class="num">1</td><td class="num">5</td></tr>
+<tr><td class="sample"><span class="fr" style="display:block;font-size:17px;font-weight:380;line-height:1.4">Write it however it comes out. No one else will ever read it.</span></td><td class="dim">Entry text and placeholder</td><td class="num">17</td><td class="num">380</td><td class="num">1.4</td><td class="num">2</td></tr></tbody>
+  </table></div>
+
+  <h3>Full list: Figtree</h3>
+  <div class="card scroll"><table>
+    <thead><tr><th>Sample</th><th>Used for</th><th class="num">Size</th><th class="num">Weight</th><th class="num">Line spacing</th><th class="num">Uses</th></tr></thead>
+    <tbody><tr><td class="sample"><span class="fg" style="display:block;font-size:19px;font-weight:400;line-height:1.25">Some things feel lighter once you’ve put them into words.</span></td><td class="dim">Lead line, welcome</td><td class="num">19</td><td class="num">400</td><td class="num">1.25</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:17px;font-weight:600;line-height:1.3">Call or text 988</span></td><td class="dim">Phone numbers, help sheet</td><td class="num">17</td><td class="num">600</td><td class="num">1.3</td><td class="num">3</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:17px;font-weight:600;line-height:normal">Start an entry</span></td><td class="dim">Main and outline buttons</td><td class="num">17</td><td class="num">600</td><td class="num">not set</td><td class="num">13</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:17px;font-weight:500;line-height:1.25">Draft</span></td><td class="dim">Entry row titles</td><td class="num">17</td><td class="num">500</td><td class="num">1.25</td><td class="num">5</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:16px;font-weight:500;line-height:normal">Keep writing</span></td><td class="dim">Back buttons, time options</td><td class="num">16</td><td class="num">500</td><td class="num">not set</td><td class="num">8</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:16px;font-weight:400;line-height:1.3">You won&#x27;t be able to reread it, and no one else can…</span></td><td class="dim">Sub-lines under headings, tagline</td><td class="num">16</td><td class="num">400</td><td class="num">1.3</td><td class="num">3</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:15px;font-weight:600;line-height:normal">Let go</span></td><td class="dim">“Let go” button</td><td class="num">15</td><td class="num">600</td><td class="num">not set</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:15px;font-weight:500;line-height:normal">See all</span></td><td class="dim">Text links</td><td class="num">15</td><td class="num">500</td><td class="num">not set</td><td class="num">10</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:15px;font-weight:400;line-height:1.3">Let your thoughts out in your own time. Release them…</span></td><td class="dim">Sub-line, welcome only</td><td class="num">15</td><td class="num">400</td><td class="num">1.3</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:15px;font-weight:400;line-height:1.45">What you write stays on this phone. Let it go and…</span></td><td class="dim">Privacy list</td><td class="num">15</td><td class="num">400</td><td class="num">1.45</td><td class="num">6</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:15px;font-weight:400;line-height:1.5">If you&#x27;re thinking about suicide, or you&#x27;re in crisis,…</span></td><td class="dim">Paragraphs in sheets</td><td class="num">15</td><td class="num">400</td><td class="num">1.5</td><td class="num">3</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:15px;font-weight:400;line-height:normal">In crisis?</span></td><td class="dim">Crisis line, write screen</td><td class="num">15</td><td class="num">400</td><td class="num">not set</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:14px;font-weight:500;line-height:1.4">Choose a way below</span></td><td class="dim">Gesture hint</td><td class="num">14</td><td class="num">500</td><td class="num">1.4</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:14px;font-weight:500;line-height:normal">Writing in public? Hide your entry.</span></td><td class="dim">Mood buttons, tip</td><td class="num">14</td><td class="num">500</td><td class="num">not set</td><td class="num">12</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:14px;font-weight:400;line-height:1.35">Last edited 1:15 p.m. · 16 words</span></td><td class="dim">Entry row details</td><td class="num">14</td><td class="num">400</td><td class="num">1.35</td><td class="num">5</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:14px;font-weight:400;line-height:1.4">Suicide Crisis Helpline. Any age, 24/7.</span></td><td class="dim">Help line details</td><td class="num">14</td><td class="num">400</td><td class="num">1.4</td><td class="num">4</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:14px;font-weight:400;line-height:1.45">Open a draft to keep writing, or tap an entry to let it…</span></td><td class="dim">Footnote, waiting list</td><td class="num">14</td><td class="num">400</td><td class="num">1.45</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:14px;font-weight:400;line-height:normal">4:26 p.m.</span></td><td class="dim">Times in the later sheet</td><td class="num">14</td><td class="num">400</td><td class="num">not set</td><td class="num">4</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:13px;font-weight:500;line-height:normal;letter-spacing:0.13px">Show prompt</span></td><td class="dim">Hide / Show prompt</td><td class="num">13</td><td class="num">500</td><td class="num">not set</td><td class="num">2</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:13px;font-weight:400;line-height:1.5">The reminder never says what it&#x27;s for.</span></td><td class="dim">Fine print, later sheet</td><td class="num">13</td><td class="num">400</td><td class="num">1.5</td><td class="num">1</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:11px;font-weight:600;line-height:1.3;letter-spacing:1.54px;text-transform:uppercase">3 waiting · 2 drafts</span></td><td class="dim">Small caps labels</td><td class="num">11</td><td class="num">600</td><td class="num">1.3</td><td class="num">6</td></tr>
+<tr><td class="sample"><span class="fg" style="display:block;font-size:10px;font-weight:600;line-height:1;letter-spacing:1px;text-transform:uppercase">Hold</span></td><td class="dim">Gesture labels on way cards</td><td class="num">10</td><td class="num">600</td><td class="num">1</td><td class="num">5</td></tr></tbody>
+  </table></div>
+  <p class="note">“Uses” counts places in the app, not words. “Not set” means no line spacing was given, so the browser picks one.</p>
+</section>
+
+<!-- ============ ICONS ============ -->
+<section id="icons">
+  <div class="sec-h"><span class="n">03</span><h2>Iconography</h2><span class="status close">Close</span></div>
+  <p class="sec-lede"><b>One drawing style, used consistently. Sizes and line weights drift.</b> There are only nine interface icons, so this is the cheapest area to make exact.</p>
+
+  <h3>What is sound</h3>
+  <ul class="sound-list">
+    <li>Every interface icon is drawn the same way: outline only, rounded ends, on the same 24-unit grid.</li>
+    <li>Every icon-only button has a spoken label for screen readers (“Settings”, “Close this entry”, “Hide my writing”, “Another prompt”).</li>
+    <li>The lock and the logo are a separate, filled family and are never mixed into the interface set.</li>
+  </ul>
+
+  <h3>The nine icons <small>top: true size · bottom: enlarged three times, so the line weights can be compared</small></h3>
+  <div class="stage"><div class="icons"><figure class="ico"><div class="real"><svg viewBox="0 0 24 24" width="22" height="22" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.5-1.9-3.3-2.3.9a7.6 7.6 0 0 0-2.6-1.5l-.4-2.4H9.9l-.4 2.4a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9L2.7 9l1.9 1.5a7.6 7.6 0 0 0 0 3L2.7 15l1.9 3.3 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.4 2.4h4.2l.4-2.4a7.6 7.6 0 0 0 2.6-1.5l2.3.9 1.9-3.3Z"></path></svg></div><div class="big"><svg viewBox="0 0 24 24" width="66" height="66" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l1.9-1.5-1.9-3.3-2.3.9a7.6 7.6 0 0 0-2.6-1.5l-.4-2.4H9.9l-.4 2.4a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9L2.7 9l1.9 1.5a7.6 7.6 0 0 0 0 3L2.7 15l1.9 3.3 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.4 2.4h4.2l.4-2.4a7.6 7.6 0 0 0 2.6-1.5l2.3.9 1.9-3.3Z"></path></svg></div><figcaption><b>Settings</b>22px · 1.47px line</figcaption></figure>
+<figure class="ico"><div class="real"><svg viewBox="0 0 24 24" width="20" height="20" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></div><div class="big"><svg viewBox="0 0 24 24" width="60" height="60" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></div><figcaption><b>Row arrow</b>20px · 1.50px line</figcaption></figure>
+<figure class="ico"><div class="real"><svg viewBox="0 0 24 24" width="22" height="22" stroke-width="1.6" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg></div><div class="big"><svg viewBox="0 0 24 24" width="66" height="66" stroke-width="1.6" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"></path></svg></div><figcaption><b>Close</b>22px · 1.47px line</figcaption></figure>
+<figure class="ico"><div class="real"><svg viewBox="0 0 24 24" width="22" height="22" stroke-width="1.6" aria-hidden="true"><path d="M3.5 4h17"></path><path d="M5.5 4v16.5M18.5 4v16.5"></path><path d="M5.5 8h13M5.5 11.5h13"></path><path d="M12 11.5v2.3"></path><circle cx="12" cy="15.2" r="1.3"></circle><path d="M3.5 20.5h17"></path></svg></div><div class="big"><svg viewBox="0 0 24 24" width="66" height="66" stroke-width="1.6" aria-hidden="true"><path d="M3.5 4h17"></path><path d="M5.5 4v16.5M18.5 4v16.5"></path><path d="M5.5 8h13M5.5 11.5h13"></path><path d="M12 11.5v2.3"></path><circle cx="12" cy="15.2" r="1.3"></circle><path d="M3.5 20.5h17"></path></svg></div><figcaption><b>Hide my writing</b>22px · 1.47px line</figcaption></figure>
+<figure class="ico"><div class="real"><svg viewBox="0 0 24 24" width="22" height="22" stroke-width="1.6" aria-hidden="true"><path d="M3.5 4h17"></path><path d="M5.5 4v16.5M18.5 4v16.5"></path><path d="M5.5 7.4h13M5.5 10.7h13M5.5 14h13M5.5 17.3h13"></path><path d="M3.5 20.5h17"></path></svg></div><div class="big"><svg viewBox="0 0 24 24" width="66" height="66" stroke-width="1.6" aria-hidden="true"><path d="M3.5 4h17"></path><path d="M5.5 4v16.5M18.5 4v16.5"></path><path d="M5.5 7.4h13M5.5 10.7h13M5.5 14h13M5.5 17.3h13"></path><path d="M3.5 20.5h17"></path></svg></div><figcaption><b>Show my writing</b>22px · 1.47px line</figcaption></figure>
+<figure class="ico"><div class="real"><svg viewBox="0 0 24 24" width="20" height="20" stroke-width="1.6" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.6"></path><path d="M20 4v4.6h-4.6"></path></svg></div><div class="big"><svg viewBox="0 0 24 24" width="60" height="60" stroke-width="1.6" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.6"></path><path d="M20 4v4.6h-4.6"></path></svg></div><figcaption><b>Another prompt</b>20px · 1.33px line</figcaption></figure>
+<figure class="ico"><div class="real"><svg viewBox="0 0 24 24" width="26" height="26" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></div><div class="big"><svg viewBox="0 0 24 24" width="78" height="78" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></div><figcaption><b>Back</b>26px · 1.95px line</figcaption></figure>
+<figure class="ico"><div class="real"><svg viewBox="0 0 24 24" width="24" height="24" stroke-width="1.5" aria-hidden="true"><path d="M5 19l.9-4.1L16.5 4.3a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L9.1 18.1z"></path><path d="M14.6 6.2l3.2 3.2"></path></svg></div><div class="big"><svg viewBox="0 0 24 24" width="72" height="72" stroke-width="1.5" aria-hidden="true"><path d="M5 19l.9-4.1L16.5 4.3a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L9.1 18.1z"></path><path d="M14.6 6.2l3.2 3.2"></path></svg></div><figcaption><b>Draft</b>24px · 1.50px line</figcaption></figure>
+<figure class="ico"><div class="real"><svg viewBox="0 0 24 24" width="24" height="24" stroke-width="1.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div><div class="big"><svg viewBox="0 0 24 24" width="72" height="72" stroke-width="1.6" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div><figcaption><b>Privacy tick</b>24px · 1.60px line</figcaption></figure></div></div>
+
+  <h3>Size and line weight</h3>
+  <div class="card scroll"><table>
+    <thead><tr><th>Icon</th><th class="num">Drawn at</th><th class="num">Line setting</th><th>Line on screen</th><th>Sits in</th><th class="num">Uses</th></tr></thead>
+    <tbody><tr><td class="k">Settings</td><td class="num">22px</td><td class="num">1.6</td><td class="mono"><i class="thick" style="height:5.87px"></i>1.47px</td><td class="dim">42 × 42 frosted circle</td><td class="num">1</td></tr>
+<tr><td class="k">Row arrow</td><td class="num">20px</td><td class="num">1.8</td><td class="mono"><i class="thick" style="height:6.00px"></i>1.50px</td><td class="dim">Rows, time options, “See all”</td><td class="num">7</td></tr>
+<tr><td class="k">Close</td><td class="num">22px</td><td class="num">1.6</td><td class="mono"><i class="thick" style="height:5.87px"></i>1.47px</td><td class="dim">42 × 42 frosted circle</td><td class="num">1</td></tr>
+<tr><td class="k">Hide my writing</td><td class="num">22px</td><td class="num">1.6</td><td class="mono"><i class="thick" style="height:5.87px"></i>1.47px</td><td class="dim">42 × 42 frosted circle</td><td class="num">1</td></tr>
+<tr><td class="k">Show my writing</td><td class="num">22px</td><td class="num">1.6</td><td class="mono"><i class="thick" style="height:5.87px"></i>1.47px</td><td class="dim">42 × 42 frosted circle</td><td class="num">1</td></tr>
+<tr><td class="k">Another prompt</td><td class="num">20px</td><td class="num">1.6</td><td class="mono"><i class="thick" style="height:5.33px"></i>1.33px</td><td class="dim">40 × 40, no background</td><td class="num">1</td></tr>
+<tr><td class="k">Back</td><td class="num">26px</td><td class="num">1.8</td><td class="mono"><i class="thick" style="height:7.80px"></i>1.95px</td><td class="dim">44-high back button</td><td class="num">3</td></tr>
+<tr><td class="k">Draft</td><td class="num">24px</td><td class="num">1.5</td><td class="mono"><i class="thick" style="height:6.00px"></i>1.50px</td><td class="dim">Entry rows</td><td class="num">2</td></tr>
+<tr><td class="k">Privacy tick</td><td class="num">24px</td><td class="num">1.6</td><td class="mono"><i class="thick" style="height:6.40px"></i>1.60px</td><td class="dim">Privacy sheet list</td><td class="num">6</td></tr></tbody>
+  </table></div>
+  <p class="note">The line setting is given on the 24-unit grid, so the same setting gets thicker or thinner as the icon is drawn larger or smaller.</p>
+
+  <h3>Findings</h3>
+  <div class="findings">
+    <article class="finding med"><header><span class="sev">Med</span><h4>I1 · Four sizes and three line settings</h4></header>
+      <p>Together they produce five different line thicknesses on screen. The refresh arrow is the thinnest and the back arrow the thickest, almost half as thick again.</p>
+      <p class="ev">sizes 20&nbsp;· 22&nbsp;· 24&nbsp;· 26 &nbsp;|&nbsp; on screen 1.33&nbsp;· 1.47&nbsp;· 1.5&nbsp;· 1.6&nbsp;· 1.95px</p></article>
+    <article class="finding"><header><span class="sev">Low</span><h4>I2 · Three sizes of icon button</h4></header>
+      <p>Icon-only buttons are 42px (settings, close, hide), 40px (another prompt) and 44px (back). One size, 44px, would also fix the touch-size problem in C1.</p>
+      <p class="ev">42 × 42&nbsp;· 40 × 40&nbsp;· 44 high</p></article>
+    <article class="finding"><header><span class="sev">Low</span><h4>I3 · The back arrow is the only 26px icon</h4></header>
+      <p>The same chevron shape points right at 20px in rows and left at 26px in back buttons. The larger one is also the heaviest line in the app.</p>
+      <p class="ev">row arrow 20px, 1.5px line&nbsp;· back arrow 26px, 1.95px line</p></article>
+  </div>
+</section>
+
+<!-- ============ CTAS ============ -->
+<section id="ctas">
+  <div class="sec-h"><span class="n">04</span><h2>Buttons and links</h2><span class="status work">Needs work</span></div>
+  <p class="sec-lede"><b>The ranks are clear: solid, outline, text. The sizes are not, and five controls are smaller than a fingertip should be asked to hit.</b> Controls come in ten different heights.</p>
+
+  <h3>What is sound</h3>
+  <ul class="sound-list">
+    <li>One solid button per screen. The outline button is only ever the second choice. Frosted is only on small controls and cards.</li>
+    <li>Main and outline buttons share one text style (17px, semibold) and one shape.</li>
+    <li>Selected mood buttons and way cards share one “chosen” treatment.</li>
+  </ul>
+
+  <h3>Every kind of control <small>drawn at true size, in the afternoon theme</small></h3>
+  <div class="stage">
+    <div class="specs">
+      <figure class="spec wide"><div class="tap"><div class="c-primary">Start writing</div></div>
+        <figcaption><b>Main button</b><span class="mono">56 tall · 17 / 600</span><span>10 uses</span></figcaption></figure>
+      <figure class="spec wide"><div class="tap"><div class="c-outline">Talk to someone now</div></div>
+        <figcaption><b>Outline button</b><span class="mono">52 tall · 17 / 600</span><span>3 uses · <span class="x">4px shorter than main</span></span></figcaption></figure>
+      <figure class="spec"><div class="tap short"><div class="c-gotop">Let go</div></div>
+        <figcaption><b>“Let go”</b><span class="mono">42 tall · 15 / 600</span><span class="x">2px under the minimum</span></figcaption></figure>
+      <figure class="spec"><div class="tap short"><div class="c-chip c-glass">Angry</div></div>
+        <figcaption><b>Mood button, feeling screen</b><span class="mono">40 tall · 14 / 500</span><span class="x">4px under · 8 uses</span></figcaption></figure>
+      <figure class="spec"><div class="tap"><div class="c-pill c-glass"><i></i>Lighter</div></div>
+        <figcaption><b>Mood button, done screen</b><span class="mono">50 tall · 14 / 500</span><span>3 uses · <span class="x">same job, 10px taller</span></span></figcaption></figure>
+      <figure class="spec"><div class="tap"><div class="c-m c-glass"><b>Dissolve</b><span>Hold</span></div></div>
+        <figcaption><b>Way card</b><span class="mono">74 tall · corner 20</span><span>5 uses</span></figcaption></figure>
+      <figure class="spec wide"><div class="tap"><div class="c-row c-glass"><span class="ic"><svg viewBox="0 0 24 24" width="24" height="24" stroke-width="1.5"><path d="M5 19l.9-4.1L16.5 4.3a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L9.1 18.1z"></path><path d="M14.6 6.2l3.2 3.2"></path></svg></span><span><b>Draft</b><span>Last edited 1:15 p.m.</span></span><svg viewBox="0 0 24 24" width="20" height="20" stroke-width="1.8" style="color:var(--a-mute)"><path d="M9 5l7 7-7 7"/></svg></div></div>
+        <figcaption><b>Entry row</b><span class="mono">70 tall · corner 22</span><span>5 uses</span></figcaption></figure>
+      <figure class="spec wide"><div class="tap"><div class="c-opt c-glass">Tonight<span>10:00 p.m.</span></div></div>
+        <figcaption><b>Time option</b><span class="mono">54 tall · corner 16 · 16 / 500</span><span>5 uses</span></figcaption></figure>
+      <figure class="spec"><div class="tap short"><div class="c-icon c-glass"><svg viewBox="0 0 24 24" width="22" height="22" stroke-width="1.6"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></div></div>
+        <figcaption><b>Icon button</b><span class="mono">42 × 42</span><span class="x">2px under · 3 uses</span></figcaption></figure>
+      <figure class="spec"><div class="tap short"><div class="c-icon sm"><svg viewBox="0 0 24 24" width="20" height="20" stroke-width="1.6"><path d="M20 12a8 8 0 1 1-2.6-5.9L20 8.6"/><path d="M20 4v4.6h-4.6"/></svg></div></div>
+        <figcaption><b>Another prompt</b><span class="mono">40 × 40</span><span class="x">4px under</span></figcaption></figure>
+      <figure class="spec"><div class="tap"><div class="c-back"><svg viewBox="0 0 24 24" width="26" height="26" stroke-width="1.8"><path d="M15 5l-7 7 7 7"/></svg>Keep writing</div></div>
+        <figcaption><b>Back button</b><span class="mono">44 tall · 16 / 500</span><span>3 uses</span></figcaption></figure>
+      <figure class="spec"><div class="tap"><div class="c-link">How is this private?</div></div>
+        <figcaption><b>Text link</b><span class="mono">44 tall · 15 / 500</span><span>7 uses</span></figcaption></figure>
+      <figure class="spec"><div class="tap"><div class="c-link ink">Skip ahead</div></div>
+        <figcaption><b>Text link, “Skip ahead”</b><span class="mono">44 tall · 15 / 500</span><span class="x">the only link in heading colour</span></figcaption></figure>
+      <figure class="spec"><div class="tap short"><div class="c-ptxt">Hide prompt</div></div>
+        <figcaption><b>Hide / Show prompt</b><span class="mono">30 tall · 13 / 500</span><span class="x">14px under the minimum</span></figcaption></figure>
+    </div>
+    <p class="stage-key"><i></i> Dashed box: the 44px touch minimum Apple recommends. Anything that does not fill it is too small.</p>
+  </div>
+
+  <h3>Findings</h3>
+  <div class="findings">
+    <article class="finding high"><header><span class="sev">High</span><h4>C1 · Five controls are under the 44px touch minimum</h4></header>
+      <p>That includes “Let go”, the most important button in the app. Your brief for the mood buttons was “at least 40px”, which they meet, but 44px is the accepted floor on iPhone.</p>
+      <p class="ev">Hide prompt 30&nbsp;· another prompt 40&nbsp;· mood buttons 40&nbsp;· icon buttons 42&nbsp;· Let go 42</p></article>
+    <article class="finding med"><header><span class="sev">Med</span><h4>C2 · The outline button is 4px shorter than the main one</h4></header>
+      <p>They sit stacked on the welcome screen and in the leave sheet, where the difference shows. The main button also comes in two widths, because the side margin changes from screen to screen (see S2).</p>
+      <p class="ev">main 56&nbsp;· outline 52 &nbsp;|&nbsp; main button width 353 and 333</p></article>
+    <article class="finding med"><header><span class="sev">Med</span><h4>C3 · Two sizes of mood button</h4></header>
+      <p>“How are you feeling?” uses 40px buttons. “How do you feel now?” uses 50px ones. Same job, same text size, same frosted look, different height and width.</p>
+      <p class="ev">feeling screen 40 tall&nbsp;· done screen 50 tall</p></article>
+    <article class="finding med"><header><span class="sev">Med</span><h4>C4 · The same action changes rank</h4></header>
+      <p>“I’m done for now” is the solid button on the held screen and a text link on the done screen. The way out of a sheet is the solid button in three sheets (“Close”, “Close”, “Never mind”) and a text link in two (“Keep writing”, “Back”).</p>
+      <p class="ev">see the table below; affected cells are marked</p></article>
+    <article class="finding"><header><span class="sev">Low</span><h4>C5 · Two text-button styles share the same words</h4></header>
+      <p>“Back” is an arrow button (16px, no underline) on the ways screen and an underlined link (15px) in the time picker. “Keep writing” appears in both styles too. “Skip ahead” is the only link in the heading colour.</p>
+      <p class="ev">back button 16 / 500 with arrow&nbsp;· link 15 / 500 underlined</p></article>
+    <article class="finding"><header><span class="sev">Low</span><h4>C6 · Only the main button reacts when pressed</h4></header>
+      <p>Mood buttons, cards, rows, icon buttons and links show a chosen state but give no feedback at the moment of touch. A focus outline for keyboards exists everywhere.</p>
+      <p class="ev">pressed style defined for: main button only</p></article>
+  </div>
+
+  <h3>Which rank each action gets <small>marked cells are the ones in C4 and C5</small></h3>
+  <div class="card scroll"><table>
+    <thead><tr><th>Screen</th><th>Solid</th><th>Outline</th><th>Text buttons</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Home</td><td>Start an entry</td><td class="dim">–</td><td class="dim">–</td></tr>
+      <tr><td class="k">Welcome</td><td>Start writing</td><td>Talk to someone now</td><td>How is this private?</td></tr>
+      <tr><td class="k">Write</td><td>Let go</td><td class="dim">–</td><td>Hide prompt · In crisis? Talk to someone now</td></tr>
+      <tr><td class="k">Feeling</td><td>Continue</td><td class="dim">–</td><td><span class="hl">‹ Keep writing</span></td></tr>
+      <tr><td class="k">Ways to let go</td><td class="dim">– (the gesture is the action)</td><td class="dim">–</td><td><span class="hl">‹ Back</span> · Not ready? Let it go later · Cancel · Skip ahead</td></tr>
+      <tr><td class="k">Held</td><td><span class="hl">I’m done for now</span></td><td class="dim">–</td><td>Let it go now instead</td></tr>
+      <tr><td class="k">Waiting list</td><td class="dim">–</td><td class="dim">–</td><td>‹ Home</td></tr>
+      <tr><td class="k">Done</td><td>Write another</td><td>Talk to someone now <span class="dim">(after “Worse”)</span></td><td><span class="hl">I’m done for now</span></td></tr>
+      <tr><td class="k">Sheet: help</td><td><span class="hl">Close</span></td><td class="dim">–</td><td class="dim">–</td></tr>
+      <tr><td class="k">Sheet: leave entry</td><td>Save as draft</td><td>Discard</td><td><span class="hl">Keep writing</span></td></tr>
+      <tr><td class="k">Sheet: privacy</td><td><span class="hl">Close</span></td><td class="dim">–</td><td class="dim">–</td></tr>
+      <tr><td class="k">Sheet: let go later</td><td><span class="hl">Never mind</span></td><td class="dim">–</td><td class="dim">– (five time options)</td></tr>
+      <tr><td class="k">Sheet: pick a time</td><td>Hold it until then</td><td class="dim">–</td><td><span class="hl">Back</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ SPACING ============ -->
+<section id="space">
+  <div class="sec-h"><span class="n">05</span><h2>Spacing and sizing</h2><span class="status work">Needs work</span></div>
+  <p class="sec-lede"><b>There is no spacing scale.</b> 24 different values are in use and only 51% of them land on a 4px step. Content also starts at six different distances from the screen edge.</p>
+
+  <h3>Every spacing value <small>how many times each is written in the styles (149 in all)</small></h3>
+  <div class="card">
+    <div class="bars"><div class="bar" style="--n:1"><span class="v">1</span><span class="t"></span><span class="c">1</span></div>
+<div class="bar" style="--n:1"><span class="v">1.4</span><span class="t"></span><span class="c">1</span></div>
+<div class="bar" style="--n:11"><span class="v">2</span><span class="t"></span><span class="c">11</span></div>
+<div class="bar" style="--n:1"><span class="v">3</span><span class="t"></span><span class="c">1</span></div>
+<div class="bar on" style="--n:5"><span class="v">4</span><span class="t"></span><span class="c">5</span></div>
+<div class="bar" style="--n:1"><span class="v">5</span><span class="t"></span><span class="c">1</span></div>
+<div class="bar" style="--n:10"><span class="v">6</span><span class="t"></span><span class="c">10</span></div>
+<div class="bar" style="--n:1"><span class="v">6.4</span><span class="t"></span><span class="c">1</span></div>
+<div class="bar" style="--n:2"><span class="v">7</span><span class="t"></span><span class="c">2</span></div>
+<div class="bar on" style="--n:16"><span class="v">8</span><span class="t"></span><span class="c">16</span></div>
+<div class="bar" style="--n:2"><span class="v">9</span><span class="t"></span><span class="c">2</span></div>
+<div class="bar" style="--n:16"><span class="v">10</span><span class="t"></span><span class="c">16</span></div>
+<div class="bar on" style="--n:28"><span class="v">12</span><span class="t"></span><span class="c">28</span></div>
+<div class="bar" style="--n:3"><span class="v">13</span><span class="t"></span><span class="c">3</span></div>
+<div class="bar" style="--n:11"><span class="v">14</span><span class="t"></span><span class="c">11</span></div>
+<div class="bar" style="--n:2"><span class="v">15</span><span class="t"></span><span class="c">2</span></div>
+<div class="bar on" style="--n:12"><span class="v">16</span><span class="t"></span><span class="c">12</span></div>
+<div class="bar" style="--n:6"><span class="v">18</span><span class="t"></span><span class="c">6</span></div>
+<div class="bar on" style="--n:3"><span class="v">20</span><span class="t"></span><span class="c">3</span></div>
+<div class="bar on" style="--n:6"><span class="v">24</span><span class="t"></span><span class="c">6</span></div>
+<div class="bar" style="--n:1"><span class="v">26</span><span class="t"></span><span class="c">1</span></div>
+<div class="bar on" style="--n:4"><span class="v">28</span><span class="t"></span><span class="c">4</span></div>
+<div class="bar" style="--n:4"><span class="v">30</span><span class="t"></span><span class="c">4</span></div>
+<div class="bar on" style="--n:2"><span class="v">72</span><span class="t"></span><span class="c">2</span></div></div>
+    <div class="legend"><span><i class="on"></i>On a 4px step</span><span><i></i>Off it</span></div>
+  </div>
+
+  <h3>Where content starts, per screen <small>distance from the left edge of a 393px-wide phone</small></h3>
+  <div class="card"><div class="edges"><div class="edge"><span class="scr">Home</span><div class="viz"><i style="--m:20"></i></div><span class="vals"><b>20</b> card and button</span></div>
+<div class="edge"><span class="scr">Welcome</span><div class="viz"><i style="--m:30"></i></div><span class="vals"><b>30</b> heading, text, buttons</span></div>
+<div class="edge"><span class="scr">Write</span><div class="viz"><i style="--m:12"></i></div><span class="vals"><b>12</b> paper</span></div>
+<div class="edge"><span class="scr">Feeling</span><div class="viz"><i style="--m:12"></i><i style="--m:20"></i><i style="--m:30"></i></div><span class="vals"><b>12</b> back&nbsp;· <b>20</b> button&nbsp;· <b>30</b> heading</span></div>
+<div class="edge"><span class="scr">Ways to let go</span><div class="viz"><i style="--m:16"></i><i style="--m:30"></i></div><span class="vals"><b>16</b> way cards&nbsp;· <b>30</b> heading</span></div>
+<div class="edge"><span class="scr">Held</span><div class="viz"><i style="--m:30"></i></div><span class="vals"><b>30</b> heading, text, button</span></div>
+<div class="edge"><span class="scr">Waiting list</span><div class="viz"><i style="--m:20"></i><i style="--m:30"></i><i style="--m:34"></i></div><span class="vals"><b>20</b> entry rows&nbsp;· <b>30</b> heading&nbsp;· <b>34</b> footnote</span></div>
+<div class="edge"><span class="scr">Done</span><div class="viz"><i style="--m:30"></i></div><span class="vals"><b>30</b> heading, buttons</span></div>
+<div class="edge"><span class="scr">Sheets</span><div class="viz"><i style="--m:24"></i></div><span class="vals"><b>24</b> all content</span></div></div></div>
+
+  <h3>Findings</h3>
+  <div class="findings">
+    <article class="finding high"><header><span class="sev">High</span><h4>S1 · No scale: 24 values, with neighbours doing the same job</h4></header>
+      <p>12px is the workhorse, which matches your rule for the write screen. But 10 and 14 sit either side of it and are used almost as often for the same kind of gap. 6 and 8, and 16 and 18, are the same story.</p>
+      <p class="ev">12px × 28&nbsp;· 10px × 16&nbsp;· 8px × 16&nbsp;· 16px × 12&nbsp;· 14px × 11&nbsp;· 6px × 10</p></article>
+    <article class="finding high"><header><span class="sev">High</span><h4>S2 · Six side margins</h4></header>
+      <p>On the feeling screen alone there are three left edges: the back button at 12, the main button at 20, the heading at 30. The waiting list adds a fourth for its footnote. Sheets use a fifth.</p>
+      <p class="ev">12&nbsp;· 16&nbsp;· 20&nbsp;· 24&nbsp;· 30&nbsp;· 34</p></article>
+    <article class="finding med"><header><span class="sev">Med</span><h4>S3 · Many positions are placed by hand</h4></header>
+      <p>34 positions are worked out with one-off numbers tuned for a 393px-wide phone, then scaled for other sizes. It looks right, but it is fragile: this is where the small-phone bugs in versions 12 and 15 came from.</p>
+      <p class="ev">one-off numbers include 47&nbsp;· 53&nbsp;· 58&nbsp;· 59&nbsp;· 104&nbsp;· 458&nbsp;· 496</p></article>
+    <article class="finding"><header><span class="sev">Low</span><h4>S4 · Fractional nudges on the write screen</h4></header>
+      <p>These are mine, from the last two rounds. When the prompt’s line spacing changed I added part-pixel offsets to keep it sitting exactly where it was, instead of letting it move to the 12px rhythm.</p>
+      <p class="ev">1.4px&nbsp;· 6.4px&nbsp;· 13px</p></article>
+  </div>
+</section>
+
+<!-- ============ CORNERS ============ -->
+<section id="corners">
+  <div class="sec-h"><span class="n">06</span><h2>Corners</h2><span class="status work">Needs work</span></div>
+  <p class="sec-lede"><b>13 corner sizes where 5 would do.</b> The rule for buttons is actually consistent (always fully round), it is just typed as a different number for each height. Cards have no rule.</p>
+  <div class="card"><div class="corners">
+    <div class="corner"><i style="--r:3px"></i><b>3</b>Sheet handle</div>
+    <div class="corner"><i style="--r:6px"></i><b>6</b>Paper</div>
+    <div class="corner"><i style="--r:10px"></i><b>10</b>Time wheel</div>
+    <div class="corner"><i style="--r:12px"></i><b>12</b>Tip bubble</div>
+    <div class="corner"><i style="--r:16px"></i><b>16</b>Time options, help lines</div>
+    <div class="corner"><i style="--r:20px"></i><b>20</b>Way cards, mood buttons</div>
+    <div class="corner"><i style="--r:21px"></i><b>21</b>“Let go”</div>
+    <div class="corner"><i style="--r:22px"></i><b>22</b>Entry rows</div>
+    <div class="corner"><i style="--r:25px"></i><b>25</b>Mood buttons, done</div>
+    <div class="corner"><i style="--r:26px"></i><b>26</b>Waiting card</div>
+    <div class="corner"><i style="--r:28px"></i><b>28</b>Main, outline buttons</div>
+    <div class="corner"><i style="--r:30px"></i><b>30</b>Sheets</div>
+    <div class="corner"><i style="--r:64px"></i><b>Round</b>Icon buttons</div>
+  </div></div>
+  <h3>Findings</h3>
+  <div class="findings">
+    <article class="finding med"><header><span class="sev">Med</span><h4>R1 · Cards have four corner sizes</h4></header>
+      <p>Time options and help lines 16, way cards 20, entry rows 22, the waiting card 26. They are all the same kind of frosted card.</p>
+      <p class="ev">16&nbsp;· 20&nbsp;· 22&nbsp;· 26</p></article>
+    <article class="finding"><header><span class="sev">Low</span><h4>R2 · “Fully round” is typed four ways</h4></header>
+      <p>20, 21, 25 and 28 are each half the height of one button. One value meaning “fully round” would replace all four and survive any change in height.</p>
+      <p class="ev">20 (40 tall)&nbsp;· 21 (42)&nbsp;· 25 (50)&nbsp;· 28 (56 and 52)</p></article>
+  </div>
+</section>
+
+<!-- ============ COLOUR ============ -->
+<section id="colour">
+  <div class="sec-h"><span class="n">07</span><h2>Colour</h2><span class="status sound">Sound</span></div>
+  <p class="sec-lede"><b>This is the one part that already works as a system.</b> Eleven named colours, each defined for all six themes (morning, afternoon, evening, in light and dark). Screens never use a colour that is not on that list.</p>
+  <h3>Contrast <small>how clearly text stands out from what is behind it; 4.5 is the usual minimum for body text</small></h3>
+  <div class="card scroll"><table>
+    <thead><tr><th>Theme</th><th class="num">Main text</th><th class="num">Soft text</th><th class="num">Links</th><th class="num">Entry text</th><th class="num">Prompt</th><th class="num">Placeholder</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Morning, light</td><td class="num">9.3</td><td class="num">4.6</td><td class="num">5.2</td><td class="num">12.9</td><td class="num">4.7</td><td class="num flag">2.2</td></tr>
+      <tr><td class="k">Afternoon, light</td><td class="num">9.3</td><td class="num">4.9</td><td class="num">5.3</td><td class="num">12.6</td><td class="num">5.2</td><td class="num flag">2.1</td></tr>
+      <tr><td class="k">Evening, light</td><td class="num">8.4</td><td class="num">4.8</td><td class="num">4.8</td><td class="num">13.6</td><td class="num">4.8</td><td class="num flag">2.2</td></tr>
+      <tr><td class="k">Morning, dark</td><td class="num">8.4</td><td class="num">6.4</td><td class="num">5.6</td><td class="num">11.2</td><td class="num">4.8</td><td class="num flag">2.2</td></tr>
+      <tr><td class="k">Afternoon, dark</td><td class="num">8.7</td><td class="num">6.6</td><td class="num">6.2</td><td class="num">10.4</td><td class="num">5.1</td><td class="num flag">2.1</td></tr>
+      <tr><td class="k">Evening, dark</td><td class="num">9.3</td><td class="num">6.9</td><td class="num">6.2</td><td class="num">10.7</td><td class="num">5.0</td><td class="num flag">2.1</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Worst case for each pair, against the darkest or lightest part of the background behind it. Approximate, because the backgrounds are gradients and frosted glass. Text on the solid button is 11.6 or higher in every theme.</p>
+  <h3>Findings</h3>
+  <div class="findings">
+    <article class="finding med"><header><span class="sev">Med</span><h4>K1 · The placeholder is the only text under the minimum</h4></header>
+      <p>You asked for it to be fainter, and it is now about 2.1 to 1 in every theme. It disappears once someone types, so the harm is small, but it is the sentence that tells a new person what to do.</p>
+      <p class="ev">placeholder 2.1 to 2.2&nbsp;· everything else 4.6 or higher</p></article>
+    <article class="finding"><header><span class="sev">Low</span><h4>K2 · Soft text only just clears the bar in light themes</h4></header>
+      <p>Soft text and the prompt pass at 4.6 to 4.9 in the three light themes. That is fine today, but there is no room to make either any lighter.</p>
+      <p class="ev">soft text 4.6&nbsp;· 4.9&nbsp;· 4.8 &nbsp;|&nbsp; prompt 4.7&nbsp;· 5.2&nbsp;· 4.8</p></article>
+    <article class="finding"><header><span class="sev">Low</span><h4>K3 · Shadows and timings are not named</h4></header>
+      <p>Outside colour, 16 shadows are written out by hand and animations use 26 different durations. I only counted these; I did not review them.</p>
+      <p class="ev">16 shadows&nbsp;· 26 durations</p></article>
+  </div>
+</section>
+
+<!-- ============ PROPOSAL ============ -->
+<section id="proposal">
+  <div class="sec-h"><span class="n">08</span><h2>Proposed system</h2></div>
+  <p class="sec-lede"><b>All eight rows are built.</b> Rows 1 to 6 in version 16, with the even type sizes you asked for. Rows 7 and 8 in version 17, after you saw the before-and-after pictures and chose both.</p>
+  <div class="card scroll"><table>
+    <thead><tr><th>#</th><th>What</th><th>Now</th><th>Proposed</th><th>What you would see</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td class="k">Serif sizes</td><td><span class="now">58&nbsp;· 54&nbsp;· 46&nbsp;· 45&nbsp;· 33&nbsp;· 30&nbsp;· 28&nbsp;· 27&nbsp;· 22&nbsp;· 19&nbsp;· 17</span></td><td><span class="new">56&nbsp;· 44&nbsp;· 28&nbsp;· 20&nbsp;· 16</span></td><td class="dim"><b>Built.</b> Done and held headings meet at 56. Welcome and waiting list at 44. Step and sheet headings join the prompt and the countdown at 28. Way names and the waiting-card time at 20. Entry text 16.</td></tr>
+      <tr><td class="num">2</td><td class="k">Sans sizes</td><td><span class="now">19&nbsp;· 17&nbsp;· 16&nbsp;· 15&nbsp;· 14&nbsp;· 13&nbsp;· 11&nbsp;· 10</span></td><td><span class="new">16&nbsp;· 14&nbsp;· 12</span></td><td class="dim"><b>Built.</b> Buttons, links, row titles and sheet text at 16. Mood buttons, details, hints and the welcome second paragraph at 14. Small caps labels and fine print at 12. The welcome lead went from 19 to 16.</td></tr>
+      <tr><td class="num">3</td><td class="k">Line spacings</td><td><span class="now">12 values + not set</span></td><td><span class="new">1.0&nbsp;· 1.1&nbsp;· 1.3&nbsp;· 1.4</span></td><td class="dim"><b>Built.</b> Every heading gets the 1.1 you approved on welcome. Short interface text 1.3 (as you set for sub-lines). Reading text 1.4 (as you set for entries). The welcome lead moved from 1.25 to 1.3.</td></tr>
+      <tr><td class="num">4</td><td class="k">Icons</td><td><span class="now">20&nbsp;· 22&nbsp;· 24&nbsp;· 26, three line settings</span></td><td><span class="new">20 beside text&nbsp;· 24 on its own</span></td><td class="dim"><b>Built.</b> One line thickness, 1.5px on screen, at both sizes. The back arrow is lighter; the refresh arrow slightly heavier.</td></tr>
+      <tr><td class="num">5</td><td class="k">Tappable heights</td><td><span class="now">30&nbsp;· 40&nbsp;· 42&nbsp;· 44&nbsp;· 50&nbsp;· 52&nbsp;· 54&nbsp;· 56&nbsp;· 70&nbsp;· 74</span></td><td><span class="new">44&nbsp;· 56&nbsp;· 72</span></td><td class="dim"><b>Built.</b> Main and outline buttons both 56. “Let go”, icon buttons, both mood buttons, back buttons and links 44. Rows and way cards 72. “Hide prompt” keeps its look and gets a 44px touch area.</td></tr>
+      <tr><td class="num">6</td><td class="k">Corners</td><td><span class="now">13 values</span></td><td><span class="new">round&nbsp;· 28&nbsp;· 20&nbsp;· 12&nbsp;· 6</span></td><td class="dim"><b>Built.</b> Fully round for buttons. 28 for sheets, 20 for every card, 12 for small bubbles, 6 for the paper. The waiting card’s corners tightened from 26 to 20.</td></tr>
+      <tr><td class="num">7</td><td class="k">Spacing</td><td><span class="now">24 values</span></td><td><span class="new">4&nbsp;· 8&nbsp;· 12&nbsp;· 16&nbsp;· 20&nbsp;· 24&nbsp;· 32</span></td><td class="dim"><b>Built.</b> Most gaps moved by 1 or 2px. 12 is the default gap between stacked buttons, cards, rows and sheet options. A link sits 4 under the button above it.</td></tr>
+      <tr><td class="num">8</td><td class="k">Side margins</td><td><span class="now">12&nbsp;· 16&nbsp;· 20&nbsp;· 24&nbsp;· 30&nbsp;· 34</span></td><td><span class="new">24 for content&nbsp;· 12 for the paper and top bar</span></td><td class="dim"><b>Built.</b> Headings, text, buttons, cards and sheets share one left edge at 24. The paper and top bar sit at 12. No heading wraps differently at full size. “Let go” is 4px narrower and the way cards slightly narrower.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">Rows 1 to 6 are saved as named values (designers call these “tokens”), for example “card corner = 20”, used everywhere instead of typing the number. That is what stops the drift from coming back.</p>
+</section>
+
+<!-- ============ ORDER ============ -->
+<section id="order">
+  <div class="sec-h"><span class="n">09</span><h2>Fix order</h2></div>
+  <p class="sec-lede">Ordered by how much each fixes against how much it can disturb. Steps 1 to 6 are done in version 16 and step 7 in version 17. Versions 15 and 16 are kept as backups, so all of it can be undone.</p>
+  <ol class="steps">
+    <li><div><b>Touch sizes up to 44px</b><span>Five controls grew by 2 to 4px; “Hide prompt” only gained an invisible touch area. Fixes C1 and I2.</span></div><span class="risk low">Done in version 16</span></li>
+    <li><div><b>One height for main and outline buttons, one mood button</b><span>Fixes C2 and C3.</span></div><span class="risk low">Done in version 16</span></li>
+    <li><div><b>Icons to two sizes and one line weight</b><span>Fixes I1 and I3.</span></div><span class="risk low">Done in version 16</span></li>
+    <li><div><b>Corners to five named values</b><span>Fixes R1 and R2.</span></div><span class="risk low">Done in version 16</span></li>
+    <li><div><b>Headings to three sizes and one line spacing</b><span>56, 44 and 28. Checked on every screen at two phone sizes; still worth your eye. Fixes T1, T2 and T6.</span></div><span class="risk low">Done in version 16</span></li>
+    <li><div><b>Interface text to three sizes</b><span>16, 14 and 12. Mood buttons keep your 14. Fixes T3, T4 and T5.</span></div><span class="risk low">Done in version 16</span></li>
+    <li><div><b>Spacing scale and two side margins</b><span>Touched every screen and the hand-placed positions. Checked on every screen at two phone sizes; still worth your eye. Fixes S1 to S4.</span></div><span class="risk low">Done in version 17</span></li>
+  </ol>
+
+  <h3>Decisions you made</h3>
+  <ul class="asks">
+    <li><b>Main action when someone finishes:</b> “Write another” stays the solid button.</li>
+    <li><b>The way out of a sheet:</b> stays the solid button. Finding C4 is closed as deliberate.</li>
+    <li><b>Mood buttons:</b> stay 14, which is now one of the three interface sizes.</li>
+    <li><b>Placeholder:</b> stays faint. Finding K1 is closed as deliberate.</li>
+    <li><b>Welcome lead line:</b> folded into 16.</li>
+    <li><b>Type sizes:</b> even numbers only. Entry text 16.</li>
+  </ul>
+</section>
+
+<footer>
+  <p><b>How this was measured.</b> Read from the running prototype (version 15) at 393 × 852, afternoon theme, on every screen and sheet, with sample entries loaded. The status bar, keyboard, Face ID, lock screen and the side panel were left out because they imitate iPhone, not Clear.</p>
+  <p><b>How versions 16 to 24 were checked.</b> Every screen and sheet was walked through at 393 × 852 in light and dark, and at 360 × 640 in light, with nothing off-screen and no errors. Versions 18 to 20 were walked through in light at both sizes; in version 19 the pressed style was confirmed with real presses on a link, both button styles and an icon button. Version 21 was walked through in light at both sizes, and its text styles were counted again from the built screens (logo and iPhone imitations left out). Versions 22 and 23 changed only the welcome wording. In version 24 the gap under the paper was measured at rest, with a way picked, after a cancel and during the countdown after a swipe up, a swipe down and a hold, at both sizes.</p>
+  <p><b>What was not checked.</b> Motion and shadows were counted, not reviewed. Contrast figures are approximate. Nothing was tested on a real phone or with a screen reader. The spacing and side margins are now built and measured in version 17, but only in a browser.</p>
+</footer>
+
+</div>
+</body>
+</html>

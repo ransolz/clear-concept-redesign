@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>Clear style options</title>
+<meta name="claude:search" content="Style options for the Clear journaling app redesign. Switch between a light and a dusk mood, three soft colour families, soft sky pictures or gradients only, and four serif typefaces, and watch four key screens update. Used to pick the look before the prototype is restyled.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..500;1,300..500&family=Figtree:wght@400;500;600&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..500,100;1,9..144,300..500,100&family=Instrument+Serif:ital@0;1&family=Newsreader:ital,opsz,wght@0,6..72,300..500;1,6..72,300..500&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --pg:#ECEAE5; --pg-ink:#1E2325; --pg-mute:#566063; --pg-line:#D5D1C9; --pg-card:#F7F5F1; --pg-seg:#DDD9D2;
+  --sans:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --gut:clamp(16px,4vw,40px);
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.9 0 0 0 -.45 1.9 0 0 0 -.45 1.9 0 0 0 -.45 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='170' height='170' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--pg);color:var(--pg-ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1320px;margin:0 auto;padding:28px var(--gut) 72px}
+h1{font:600 clamp(24px,3.2vw,32px)/1.15 var(--sans);letter-spacing:-.015em;margin:0 0 8px;text-wrap:balance}
+h2{font:600 19px/1.25 var(--sans);margin:0 0 4px;text-wrap:balance}
+.lede{margin:0;color:var(--pg-mute);max-width:62ch}
+section{margin-top:44px}
+
+/* ---------- controls ---------- */
+.controls{position:sticky;top:10px;z-index:20;margin-top:22px;display:flex;flex-wrap:wrap;gap:12px 20px;padding:12px 14px;border-radius:20px;background:rgba(247,245,241,.88);border:1px solid var(--pg-line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 10px 30px -22px rgba(30,30,30,.5)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend{padding:0;margin-bottom:7px;font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--pg-mute)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:14px;background:var(--pg-seg)}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 13px;border-radius:10px;font:500 14px/1 var(--sans);color:#3A4245;white-space:nowrap}
+.seg input:checked+span{background:#fff;color:#14181A;box-shadow:0 1px 2px rgba(0,0,0,.14)}
+.seg input:focus-visible+span{outline:2px solid #1E2325;outline-offset:2px}
+.sw{display:block;width:26px;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--a),var(--b) 50%,var(--c));box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.f-fr{font-family:'Fraunces',Georgia,serif;font-style:italic;font-size:16px}
+.f-in{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:18px}
+.f-co{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:18px}
+.f-ne{font-family:'Newsreader',Georgia,serif;font-style:italic;font-size:16px}
+@media(max-width:820px){.controls{position:static}}
+@media(max-width:520px){
+  .seg span{padding:0 10px;font-size:13.5px}
+  .sw{width:18px}
+  .seg.g2{display:grid;grid-template-columns:1fr 1fr}
+  .seg.g2 span{justify-content:center}
+}
+
+/* ---------- stage ---------- */
+.stage{margin-top:26px;position:relative}
+.row{display:flex;gap:clamp(14px,2vw,26px);overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 16px;scrollbar-width:thin}
+.fig{flex:0 0 auto;width:clamp(232px,21.5vw,286px);margin:0;scroll-snap-align:center}
+.fig figcaption,.mini-cap{margin-top:10px;text-align:center}
+.fig figcaption{font:600 12px/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--pg-mute)}
+@media(min-width:1140px){.row{justify-content:center;overflow:visible}}
+@media(max-width:700px){.fig{width:min(74vw,290px)}}
+.nav{display:none;justify-content:center;gap:10px;margin-top:4px}
+.nav.show{display:flex}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--pg-line);background:var(--pg-card);color:var(--pg-ink);font:500 20px/1 var(--sans);cursor:pointer}
+.nav button:focus-visible,.copy:focus-visible{outline:2px solid #1E2325;outline-offset:2px}
+
+.picks{margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 16px;border-radius:16px;background:var(--pg-card);border:1px solid var(--pg-line)}
+.picks .lab{font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--pg-mute)}
+#picksText{flex:1 1 260px;font:500 16px/1.4 var(--sans)}
+.copy{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#1E2325;color:#fff;font:600 14px/1 var(--sans);cursor:pointer}
+
+.six{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.6vw,18px);max-width:780px;margin-top:16px}
+.mini{cursor:pointer;padding:10px 10px 12px;border-radius:18px;border:1.5px solid transparent}
+.mini:hover{background:rgba(255,255,255,.5)}
+.mini[aria-pressed=true]{background:#fff;border-color:#1E2325}
+.mini:focus-visible{outline:2px solid #1E2325;outline-offset:3px}
+.mini-cap{display:block;font:500 13px/1.3 var(--sans);color:var(--pg-ink)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
+.note{padding:14px 16px;border-radius:14px;background:var(--pg-card);border:1px solid var(--pg-line);font-size:15px;line-height:1.45;color:var(--pg-mute)}
+.note b{display:block;margin-bottom:2px;color:var(--pg-ink);font-weight:600}
+
+/* ---------- themes ---------- */
+.th[data-mood=light]{--glass:rgba(255,255,255,.46);--glass-line:rgba(255,255,255,.72);--cloud-o:.95;--ps:40,30,40;--star:0}
+.th[data-mood=dusk]{--glass:rgba(255,255,255,.09);--glass-line:rgba(255,255,255,.17);--cloud-o:.5;--ps:0,0,12;--star:.8;--grain-o:.34}
+.th[data-mood=light][data-col=sea]{--base:#F4F1EB;--g0:#CDE4E0;--g1:#DBD6EC;--g2:#F5DAD4;--ink:#22363B;--mute:#4C6064;--link:#1D6165;--paper:#FDFBF6;--pink:#25343A;--pmute:#5F7073;--btn:#22363B;--btn-ink:#FBF8F2;--fold:#9CCFCB;
+  --sky0:#A8D2D6;--sky1:#D9E0EC;--sky2:#F7D3C4;--sun:#FFEFD2;--cloud:#FFFFFF;--hill1:#A9CBBB;--hill2:#86B3A3;--hill3:#679A8C;--orb0:#FFFEF8;--orb1:#BFE2DC;--orb2:#D8CFEF;--orb3:#F6D2CC}
+.th[data-mood=light][data-col=peri]{--base:#F3F1F7;--g0:#C6D2F4;--g1:#DBD1F2;--g2:#EEDDF0;--ink:#272A4A;--mute:#54587C;--link:#4A52A8;--paper:#FDFCFA;--pink:#2A2C48;--pmute:#6E7190;--btn:#272A4A;--btn-ink:#FAF9FD;--fold:#A9B4EA;
+  --sky0:#A3B6EE;--sky1:#CFC9F0;--sky2:#F4CFE0;--sun:#FFEDE0;--cloud:#FFFFFF;--hill1:#AEB3E6;--hill2:#8E96D6;--hill3:#727BC2;--orb0:#FFFDFB;--orb1:#BFCBF4;--orb2:#D8C9F1;--orb3:#F1D3E6}
+.th[data-mood=light][data-col=blush]{--base:#FBF4ED;--g0:#F6D5CB;--g1:#F2CEDA;--g2:#F9E1C2;--ink:#40292B;--mute:#735558;--link:#8C3B37;--paper:#FFFCF8;--pink:#3E2B2C;--pmute:#866B6B;--btn:#40292B;--btn-ink:#FFF8F2;--fold:#EBB0A4;
+  --sky0:#F0B9B5;--sky1:#F6CDBD;--sky2:#FBE3B8;--sun:#FFF3D0;--cloud:#FFFFFF;--hill1:#E3AC9E;--hill2:#D29186;--hill3:#BB7974;--orb0:#FFFDF5;--orb1:#F6CFC4;--orb2:#F1C3D4;--orb3:#FAE0B8}
+.th[data-mood=dusk][data-col=sea]{--base:#10242A;--g0:#1B3B42;--g1:#2C425E;--g2:#423D64;--ink:#EAF1EF;--mute:#C8D5D5;--link:#9BD8D3;--paper:#D3DDDB;--pink:#1C2C31;--pmute:#495C60;--btn:#EAF1EF;--btn-ink:#10242A;--fold:#7FBFBB;
+  --sky0:#142C3A;--sky1:#3D5578;--sky2:#B291A8;--sun:#F6F1E4;--cloud:#AEB9D6;--hill1:#2F5560;--hill2:#23444D;--hill3:#17333A;--orb0:#DDF1EC;--orb1:#3F7F85;--orb2:#5D5C99;--orb3:#9A6F93}
+.th[data-mood=dusk][data-col=peri]{--base:#15183A;--g0:#222A5E;--g1:#3A3A78;--g2:#493F72;--ink:#EEEEF8;--mute:#CDCFE4;--link:#B9C2FF;--paper:#D4D3E6;--pink:#1E2040;--pmute:#515375;--btn:#EEEEF8;--btn-ink:#15183A;--fold:#9AA4E8;
+  --sky0:#171C48;--sky1:#4A4C96;--sky2:#B99AC8;--sun:#F5F0EA;--cloud:#B4B2E0;--hill1:#3A3C7C;--hill2:#2B2D66;--hill3:#1E204E;--orb0:#E6E4FB;--orb1:#5560B8;--orb2:#7C63B8;--orb3:#B585BE}
+.th[data-mood=dusk][data-col=blush]{--base:#281A25;--g0:#3A2434;--g1:#59364A;--g2:#5B3E36;--ink:#F8EEEA;--mute:#E0CFCD;--link:#F2B8A8;--paper:#E4D6D2;--pink:#2E1E24;--pmute:#6E5558;--btn:#F8EEEA;--btn-ink:#281A25;--fold:#D99A8C;
+  --sky0:#2E1D33;--sky1:#7A4A62;--sky2:#E0A088;--sun:#FBEEDD;--cloud:#D6A9B4;--hill1:#5A3848;--hill2:#45293A;--hill3:#331D2B;--orb0:#FBE6DA;--orb1:#A85F6C;--orb2:#7A4A78;--orb3:#D99A78}
+.th[data-type=fraunces]{--serif:'Fraunces',Georgia,serif;--hw:300;--hs:1;--ht:-.022em;--bw:380;--bs:1;--fv:"SOFT" 100}
+.th[data-type=instrument]{--serif:'Instrument Serif',Georgia,serif;--hw:400;--hs:1.16;--ht:-.012em;--bw:400;--bs:1.1;--fv:normal}
+.th[data-type=cormorant]{--serif:'Cormorant Garamond',Georgia,serif;--hw:300;--hs:1.2;--ht:-.012em;--bw:500;--bs:1.16;--fv:normal}
+.th[data-type=newsreader]{--serif:'Newsreader',Georgia,serif;--hw:300;--hs:1.04;--ht:-.02em;--bw:400;--bs:1.03;--fv:normal}
+
+/* ---------- phone ---------- */
+.phone{position:relative;width:100%;aspect-ratio:413/872;--s:.6}
+.dev{position:absolute;left:0;top:0;width:413px;height:872px;padding:10px;border-radius:60px;background:#1A1B1E;transform-origin:0 0;transform:scale(var(--s));box-shadow:0 0 0 1px rgba(0,0,0,.25),0 36px 60px -34px rgba(30,28,40,.55),0 12px 22px -14px rgba(30,28,40,.3)}
+.scr{position:relative;width:393px;height:852px;border-radius:50px;overflow:hidden;isolation:isolate;background:var(--base);color:var(--ink);font-family:var(--sans);-webkit-user-select:none;user-select:none;pointer-events:none}
+:where(.scr) :where(p,h3){margin:0}
+.bg{position:absolute;inset:0;z-index:-3;background:
+  radial-gradient(95% 55% at 12% 4%,var(--g0) 0,transparent 70%),
+  radial-gradient(90% 50% at 100% 42%,var(--g1) 0,transparent 72%),
+  radial-gradient(110% 55% at 25% 100%,var(--g2) 0,transparent 72%),
+  var(--base)}
+.pic{position:absolute;z-index:-2}
+.grain{position:absolute;inset:0;z-index:-1;background-image:var(--noise);background-size:170px 170px;mix-blend-mode:soft-light;opacity:var(--grain-o,.55)}
+.sb{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:14px 30px 0 40px;font:600 16px/1 var(--sans);color:var(--ink)}
+.sbi{display:flex;align-items:center;gap:7px}
+.sb svg{height:12px;fill:currentColor}
+.island{position:absolute;top:11px;left:50%;width:120px;height:35px;margin-left:-60px;border-radius:20px;background:#0A0A0B}
+.homebar{position:absolute;bottom:8px;left:50%;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink);opacity:.5}
+.cap{font:600 11px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.h{font-family:var(--serif);font-weight:var(--hw);font-variation-settings:var(--fv);letter-spacing:var(--ht);line-height:1.04;color:var(--ink)}
+.h em,.prompt em{font-style:italic}
+.sub{font:400 16px/1.45 var(--sans);color:var(--mute)}
+.tiny{font:500 13px/1.3 var(--sans);color:var(--link);text-align:center;text-decoration:underline;text-underline-offset:3px}
+.btn{height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;background:var(--btn);color:var(--btn-ink);font:600 17px/1 var(--sans);box-shadow:0 14px 26px -16px rgba(var(--ps),.6)}
+.glass{background:var(--glass);border:1px solid var(--glass-line);-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
+.paper{background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0) 32%),var(--paper);color:var(--pink);box-shadow:0 0 0 .5px rgba(var(--ps),.1),0 1px 1px rgba(var(--ps),.08),0 6px 12px -4px rgba(var(--ps),.14),0 24px 40px -18px rgba(var(--ps),.34)}
+.paper::before{content:"";position:absolute;inset:0;border-radius:inherit;background-image:var(--noise);background-size:120px 120px;mix-blend-mode:soft-light;opacity:.5}
+
+/* pictures */
+.th[data-pic=sky] .pic-grad,.th[data-pic=grad] .pic-sky{display:none}
+.pic-sky svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pic-sky .sky-bg{position:absolute;inset:0;background:linear-gradient(180deg,var(--sky0) 0%,var(--sky1) 46%,var(--sky2) 74%)}
+.pic-sky .sun{position:absolute;left:50%;top:63%;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(circle,var(--sun) 0 13%,color-mix(in srgb,var(--sun) 60%,transparent) 24%,transparent 66%)}
+.th[data-mood=dusk] .pic-sky .sun{left:69%;top:27%;width:170px;height:170px;margin:-85px 0 0 -85px;background:radial-gradient(circle,var(--sun) 0 13%,color-mix(in srgb,var(--sun) 30%,transparent) 16%,transparent 68%)}
+.pic-sky .clouds{filter:blur(5px);opacity:var(--cloud-o)}
+.pic-sky .clouds ellipse{fill:var(--cloud)}
+.pic-sky .hills{filter:blur(1.5px)}
+.pic-sky .stars{opacity:var(--star)}
+.pic-sky .stars circle{fill:#fff}
+.pic-sky .specks{filter:blur(.4px);opacity:.8}
+.pic-sky .specks rect{fill:var(--paper)}
+.hl1{fill:var(--hill1)}.hl2{fill:var(--hill2)}.hl3{fill:var(--hill3)}
+.pic-sky.oval{-webkit-mask-image:radial-gradient(ellipse closest-side at center,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse closest-side at center,#000 70%,transparent 100%)}
+.pic-sky.open{left:0;top:0;width:393px;height:540px;-webkit-mask-image:linear-gradient(#000 52%,transparent 100%);mask-image:linear-gradient(#000 52%,transparent 100%)}
+.pic-sky.open .sky-bg{background:linear-gradient(180deg,var(--sky0) 0%,color-mix(in srgb,var(--sky1) 70%,transparent) 55%,transparent 100%)}
+.pic-sky.open .sun{top:50%;width:420px;height:420px;margin:-210px 0 0 -210px}
+.th[data-mood=dusk] .pic-sky.open .sun{left:70%;top:24%;width:210px;height:210px;margin:-105px 0 0 -105px}
+.pic-grad i{position:absolute;display:block;border-radius:50%}
+.pic-grad.oval .halo{left:50%;top:50%;width:400px;height:400px;margin:-200px 0 0 -200px;background:radial-gradient(circle,color-mix(in srgb,var(--orb1) 70%,transparent) 0,transparent 68%);filter:blur(10px)}
+.pic-grad.oval .orb{left:50%;top:50%;width:250px;height:250px;margin:-125px 0 0 -125px;filter:blur(5px);box-shadow:0 30px 60px -20px color-mix(in srgb,var(--orb2) 55%,transparent);background:
+  radial-gradient(circle at 36% 30%,var(--orb0) 0,transparent 44%),
+  radial-gradient(circle at 72% 74%,var(--orb3) 0,transparent 58%),
+  radial-gradient(circle at 26% 78%,var(--orb2) 0,transparent 60%),
+  var(--orb1)}
+.pic-grad.open{left:0;top:0;width:393px;height:560px}
+.pic-grad.open .a1{left:-80px;top:40px;width:360px;height:360px;background:radial-gradient(circle,var(--orb1) 0,transparent 68%);filter:blur(14px);opacity:.9}
+.pic-grad.open .a2{left:150px;top:150px;width:330px;height:330px;background:radial-gradient(circle,var(--orb2) 0,transparent 68%);filter:blur(14px);opacity:.85}
+.pic-grad.open .a3{left:30px;top:270px;width:300px;height:300px;background:radial-gradient(circle,var(--orb3) 0,transparent 68%);filter:blur(14px);opacity:.8}
+.pic-grad.open .a4{left:56px;top:96px;width:280px;height:280px;filter:blur(16px);opacity:.9;background:
+  radial-gradient(circle at 36% 30%,var(--orb0) 0,transparent 44%),
+  radial-gradient(circle at 72% 74%,var(--orb3) 0,transparent 58%),
+  radial-gradient(circle at 26% 78%,var(--orb2) 0,transparent 60%),
+  var(--orb1)}
+@media(prefers-reduced-motion:no-preference){
+  #row .pic-sky .clouds{animation:drift 26s ease-in-out infinite alternate}
+  #row .pic-grad .orb{animation:breathe 9s ease-in-out infinite alternate}
+}
+@keyframes drift{to{transform:translateX(12px)}}
+@keyframes breathe{to{transform:scale(1.045)}}
+
+/* welcome */
+.welcome .logo{position:absolute;top:66px;left:50%;width:84px;margin-left:-42px;display:block}
+.welcome .pic{left:30px;top:100px;width:333px;height:376px}
+.w-body{position:absolute;left:30px;right:30px;bottom:38px}
+.w-body .h{margin-top:14px;font-size:calc(45px*var(--hs))}
+.w-body .sub{margin-top:14px}
+.w-body .btn{margin-top:26px}
+.w-body .tiny{margin-top:16px}
+
+/* write */
+.w-top{position:absolute;top:60px;left:26px;right:20px;height:44px;display:flex;align-items:center;justify-content:space-between}
+.ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.page{position:absolute;left:14px;right:14px;top:114px;bottom:150px;padding:30px 28px;border-radius:5px}
+.page>*{position:relative}
+.date{font:600 10.5px/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--pmute)}
+.prompt{margin-top:12px;font-family:var(--serif);font-weight:var(--hw);font-variation-settings:var(--fv);font-size:calc(30px*var(--hs));line-height:1.1;letter-spacing:var(--ht);color:var(--pmute)}
+.txt{margin-top:22px;font-family:var(--serif);font-weight:var(--bw);font-variation-settings:var(--fv);font-size:calc(19px*var(--bs));line-height:1.58;color:var(--pink)}
+.txt+.txt{margin-top:14px}
+.caret{display:inline-block;width:2px;height:1.1em;margin-left:2px;vertical-align:-.18em;background:var(--pink)}
+.crisis{position:absolute;left:0;right:0;bottom:112px;text-align:center;font:400 13px/1.3 var(--sans);color:var(--mute)}
+.crisis b{font-weight:600;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.write .btn{position:absolute;left:24px;right:24px;bottom:38px}
+
+/* let go */
+.lg-back{position:absolute;top:66px;left:22px;display:flex;align-items:center;gap:7px;font:500 15px/1 var(--sans);color:var(--ink)}
+.letgo .h{position:absolute;top:106px;left:34px;right:34px;text-align:center;font-size:calc(31px*var(--hs));line-height:1.08;text-wrap:balance}
+.sheet-wrap{position:absolute;left:50%;top:208px;width:198px;height:262px;margin-left:-99px;transform:rotate(-2.6deg);filter:drop-shadow(0 2px 2px rgba(var(--ps),.14)) drop-shadow(0 18px 20px rgba(var(--ps),.26))}
+.sheet{position:absolute;inset:0;padding:22px 20px;border-radius:3px;box-shadow:none;clip-path:polygon(0 0,100% 0,100% calc(100% - 34px),calc(100% - 34px) 100%,0 100%)}
+.sheet>*{position:relative}
+.sheet .tag{font:600 8.5px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--pmute)}
+.sheet .mini-h{margin-top:8px;font-family:var(--serif);font-weight:var(--hw);font-variation-settings:var(--fv);font-size:calc(15px*var(--hs));line-height:1.1;color:var(--pmute)}
+.sheet .mini-t{margin-top:10px;font-family:var(--serif);font-weight:var(--bw);font-variation-settings:var(--fv);font-size:calc(9.6px*var(--bs));line-height:1.58;color:var(--pink)}
+.sheet .fold{position:absolute;right:0;bottom:0;width:34px;height:34px;border-top-left-radius:3px;background:linear-gradient(135deg,var(--fold) 0,color-mix(in srgb,var(--fold) 80%,#000) 50%,transparent 50.5%);filter:drop-shadow(-2px -2px 3px rgba(var(--ps),.22))}
+.lg-feel{position:absolute;left:0;right:0;top:502px;text-align:center}
+.chips{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.crow{display:flex;gap:8px}
+.chip{height:36px;padding:0 14px;border-radius:18px;font:500 14px/34px var(--sans);color:var(--ink)}
+.chip.on{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
+.methods{position:absolute;left:20px;right:20px;top:650px;height:88px;border-radius:26px;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;text-align:center}
+.m{position:relative}
+.m b{display:block;font-family:var(--serif);font-weight:var(--bw);font-variation-settings:var(--fv);font-size:calc(18px*var(--bs));line-height:1.1;color:var(--ink)}
+.m i{display:block;margin-top:7px;font:600 9.5px/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.m.on b{font-style:italic}
+.m.on::after{content:"";position:absolute;left:50%;bottom:-11px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--ink)}
+.lg-hint{position:absolute;left:0;right:0;top:762px;text-align:center;font:400 13px/1.3 var(--sans);color:var(--mute)}
+
+/* done */
+.d-body{position:absolute;left:30px;right:30px;bottom:44px}
+.d-body .h{font-size:calc(62px*var(--hs));line-height:1}
+.d-body .sub{margin-top:14px;max-width:290px}
+.d-body .cap{margin-top:36px}
+.feel{margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pill{height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:8px;font:500 14px/1 var(--sans);color:var(--ink)}
+.dot{display:block;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--fold) 45%,#fff),var(--fold) 75%);box-shadow:0 0 10px color-mix(in srgb,var(--fold) 60%,transparent)}
+.dot.s{width:10px;height:10px}.dot.m{width:14px;height:14px}.dot.l{width:18px;height:18px}
+.d-body .tiny{margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Clear: pick a look</h1>
+    <p class="lede">Choose one option in each row and the four screens change with you. These are still pictures of the screens, so nothing inside the phones can be tapped.</p>
+  </header>
+
+  <form class="controls" id="controls" aria-label="Style options">
+    <fieldset><legend>Mood</legend><div class="seg">
+      <label><input type="radio" name="mood" value="light" checked><span>Light</span></label>
+      <label><input type="radio" name="mood" value="dusk"><span>Dusk</span></label>
+    </div></fieldset>
+    <fieldset><legend>Colours</legend><div class="seg">
+      <label><input type="radio" name="col" value="sea" checked><span><i class="sw" style="--a:#BFE2DC;--b:#D8CFEF;--c:#F6D2CC"></i>Sea-glass</span></label>
+      <label><input type="radio" name="col" value="peri"><span><i class="sw" style="--a:#B5C5F1;--b:#D8C9F1;--c:#F1D3E6"></i>Periwinkle</span></label>
+      <label><input type="radio" name="col" value="blush"><span><i class="sw" style="--a:#F4C9C4;--b:#F1C3D4;--c:#FAE0B8"></i>Blush</span></label>
+    </div></fieldset>
+    <fieldset><legend>Pictures</legend><div class="seg">
+      <label><input type="radio" name="pic" value="sky" checked><span>Soft sky</span></label>
+      <label><input type="radio" name="pic" value="grad"><span>Gradients only</span></label>
+    </div></fieldset>
+    <fieldset><legend>Serif</legend><div class="seg g2">
+      <label><input type="radio" name="type" value="fraunces" checked><span class="f-fr">Fraunces</span></label>
+      <label><input type="radio" name="type" value="instrument"><span class="f-in">Instrument</span></label>
+      <label><input type="radio" name="type" value="cormorant"><span class="f-co">Cormorant</span></label>
+      <label><input type="radio" name="type" value="newsreader"><span class="f-ne">Newsreader</span></label>
+    </div></fieldset>
+  </form>
+
+  <div class="stage" id="stage">
+    <div class="row" id="row"></div>
+    <div class="nav" id="nav"><button type="button" id="prev" aria-label="Previous screen">&#8249;</button><button type="button" id="next" aria-label="Next screen">&#8250;</button></div>
+    <div class="picks"><span class="lab">Your picks</span><span id="picksText" aria-live="polite"></span><button type="button" class="copy" id="copy">Copy</button></div>
+  </div>
+
+  <section aria-labelledby="sixH">
+    <h2 id="sixH">All six colour moods, side by side</h2>
+    <p class="lede">Choose one to load it into the screens above. Pictures and serif follow your picks.</p>
+    <div class="six" id="six"></div>
+  </section>
+
+  <section aria-labelledby="noteH">
+    <h2 id="noteH">Good to know</h2>
+    <div class="notes">
+      <p class="note"><b>You can have both moods</b>Light by day, Dusk when the phone is in dark mode. Just say which one leads.</p>
+      <p class="note"><b>Your own pictures</b>The third picture option can't be shown without them. Send photos or illustrations and they replace the soft sky.</p>
+      <p class="note"><b>The logo is untouched</b>It appears on the Welcome screen only. Notice how its teal sits against each colour family.</p>
+      <p class="note"><b>How the serif is used</b>Headlines and the journal page. Small labels stay in a plain sans so they stay easy to read. All four serifs are free to use.</p>
+      <p class="note"><b>Still to come</b>Realistic paper for letting go (rip, burn, dissolve) is built once the look is chosen.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+const LAB={
+  mood:{light:'Light and airy',dusk:'Dusk'},
+  col:{sea:'Sea-glass, lilac and blush',peri:'Periwinkle and lilac',blush:'Blush and peach'},
+  pic:{sky:'Soft sky',grad:'Gradients only'},
+  type:{fraunces:'Fraunces',instrument:'Instrument Serif',cormorant:'Cormorant Garamond',newsreader:'Newsreader'}
+};
+const SHORT={mood:{light:'Light',dusk:'Dusk'},col:{sea:'Sea-glass',peri:'Periwinkle',blush:'Blush'}};
+const NAMES={welcome:'Welcome',write:'Write',letgo:'Let go',done:'Done'};
+const state={mood:'light',col:'sea',pic:'sky',type:'fraunces'};
+
+const SB='<div class="sb"><span>9:41</span><span class="sbi"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3.4" fill="none" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="25" y="4" width="1.6" height="4" rx=".8" opacity=".5"/></svg></span></div><i class="island"></i>';
+const BASE='<div class="bg"></div>';
+const GRAIN='<div class="grain"></div>';
+const HOME='<i class="homebar"></i>';
+
+const CL_OVAL=[[86,150,50,17],[64,140,26,15],[98,132,32,19],[128,146,28,13],[232,104,42,14],[216,95,23,14],[248,92,27,16],[176,208,62,13],[152,200,28,13],[198,197,32,15],[120,84,26,8]];
+const CL_OPEN=[[70,150,70,22],[44,138,34,20],[92,126,44,26],[130,146,36,16],[310,110,62,19],[286,98,32,19],[334,94,40,22],[220,250,84,18],[186,238,38,18],[250,234,44,20],[60,330,56,14],[40,322,26,13],[84,318,30,15],[340,366,60,15],[318,356,28,14],[362,353,32,16]];
+const ST_OVAL=[[60,70,1.1],[110,46,.9],[150,90,1],[200,54,1.2],[250,130,.9],[88,120,.8],[270,76,1],[180,128,.7],[130,60,.8],[226,160,.8]];
+const ST_OPEN=[[40,80,1.2],[96,60,1],[150,110,1.1],[210,70,1.3],[262,160,1],[330,200,1.1],[120,200,.9],[60,240,1],[180,180,.8],[300,60,.9],[360,130,1],[230,300,.8],[90,330,.9],[20,170,.8]];
+const SP=[[182,430,6,8,20,.9],[206,402,5,7,-30,.85],[170,386,5,6,48,.8],[222,366,4,6,12,.7],[192,340,4,5,-50,.65],[156,330,3,5,30,.55],[234,318,3,4,70,.5],[200,296,3,4,-20,.42],[176,274,2.5,3.5,40,.34],[216,258,2,3,10,.26],[190,232,2,3,-35,.18]];
+const ell=a=>a.map(([x,y,rx,ry])=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`).join('');
+const dots=a=>a.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('');
+const specks=SP.map(([x,y,w,h,r,o])=>`<rect x="${x}" y="${y}" width="${w*1.3}" height="${h*1.3}" rx=".8" opacity="${o}" transform="rotate(${r} ${x} ${y})"/>`).join('');
+
+function skyArt(kind){
+  const o=kind==='oval', vb=o?'0 0 321 362':'0 0 393 540';
+  const low=o
+    ? `<svg class="hills" viewBox="${vb}"><path class="hl1" d="M-20 262C40 230 100 232 160 252S270 236 340 250V380H-20Z"/><path class="hl2" d="M-20 292C50 262 120 274 190 290S290 268 340 284V380H-20Z"/><path class="hl3" d="M-20 326C70 298 150 314 220 322S300 306 340 316V380H-20Z"/></svg>`
+    : `<svg class="specks" viewBox="${vb}">${specks}</svg>`;
+  return `<div class="pic pic-sky ${kind}"><div class="sky-bg"></div><svg class="stars" viewBox="${vb}">${dots(o?ST_OVAL:ST_OPEN)}</svg><div class="sun"></div><svg class="clouds" viewBox="${vb}">${ell(o?CL_OVAL:CL_OPEN)}</svg>${low}</div>`;
+}
+function gradArt(kind){
+  return kind==='oval'
+    ? '<div class="pic pic-grad oval"><i class="halo"></i><i class="orb"></i></div>'
+    : '<div class="pic pic-grad open"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div>';
+}
+const art=kind=>skyArt(kind)+gradArt(kind);
+
+const SCREENS={
+  welcome:()=>BASE+art('oval')+GRAIN+SB+
+    '<img class="logo" src="clear-logo.png" alt="">'+
+    '<div class="w-body"><p class="cap">A journal that keeps nothing</p>'+
+    '<h3 class="h">Write it out.<br>Then <em>let it go.</em></h3>'+
+    '<p class="sub">Nothing is saved. Not on this phone, not anywhere.</p>'+
+    '<div class="btn">Begin</div><p class="tiny">How Clear stays private</p></div>'+HOME,
+  write:()=>BASE+GRAIN+SB+
+    '<div class="w-top"><span class="cap">Not saved &middot; 9:41 p.m.</span><span class="ic glass"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg></span></div>'+
+    '<div class="page paper"><p class="date">Thursday evening</p>'+
+    '<p class="prompt">What&rsquo;s on your mind <em>tonight?</em></p>'+
+    '<p class="txt">I keep replaying the meeting. I said the wrong thing and everyone noticed, or maybe nobody did.</p>'+
+    '<p class="txt">Either way I can&rsquo;t put it down, so I&rsquo;m putting it here instead.<span class="caret"></span></p></div>'+
+    '<p class="crisis">In crisis? <b>Talk to someone now</b></p><div class="btn">Let it go</div>'+HOME,
+  letgo:()=>BASE+GRAIN+SB+
+    '<div class="lg-back"><svg viewBox="0 0 10 16" width="9" height="15"><path d="M8 1.5 2 8l6 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Keep writing</div>'+
+    '<h3 class="h">How do you want to <em>let it go?</em></h3>'+
+    '<div class="sheet-wrap"><div class="sheet paper"><p class="tag">Heavy</p><p class="mini-h">What&rsquo;s on your mind <em>tonight?</em></p>'+
+    '<p class="mini-t">I keep replaying the meeting. I said the wrong thing and everyone noticed, or maybe nobody did.</p>'+
+    '<p class="mini-t">Either way I can&rsquo;t put it down, so I&rsquo;m putting it here instead.</p><i class="fold"></i></div></div>'+
+    '<div class="lg-feel"><p class="cap">It feels</p><div class="chips">'+
+    '<div class="crow"><span class="chip glass on">Heavy</span><span class="chip glass">Anxious</span><span class="chip glass">Angry</span><span class="chip glass">Sad</span></div>'+
+    '<div class="crow"><span class="chip glass">Tired</span><span class="chip glass">Numb</span><span class="chip glass">Lonely</span><span class="chip glass">Not sure</span></div></div></div>'+
+    '<div class="methods glass"><div class="m on"><b>Dissolve</b><i>Hold</i></div><div class="m"><b>Float</b><i>Swipe up</i></div><div class="m"><b>Wash</b><i>Swipe down</i></div><div class="m"><b>Tear</b><i>Drag across</i></div></div>'+
+    '<p class="lg-hint">Press and hold the page to dissolve it</p>'+HOME,
+  done:()=>BASE+art('open')+GRAIN+SB+
+    '<div class="d-body"><h3 class="h">It&rsquo;s <em>gone.</em></h3>'+
+    '<p class="sub">Nothing was kept. There is nothing to find later.</p>'+
+    '<p class="cap">How do you feel now?</p>'+
+    '<div class="feel"><span class="pill glass"><i class="dot s"></i>Lighter</span><span class="pill glass"><i class="dot m"></i>The same</span><span class="pill glass"><i class="dot l"></i>Worse</span></div>'+
+    '<p class="tiny">I&rsquo;m done for now</p></div>'+HOME
+};
+
+function phone(screen,o){
+  return `<div class="phone th" role="img" aria-label="${NAMES[screen]} screen preview" data-mood="${o.mood}" data-col="${o.col}" data-pic="${o.pic}" data-type="${o.type}"><div class="dev"><div class="scr ${screen}" aria-hidden="true">${SCREENS[screen]()}</div></div></div>`;
+}
+
+const row=document.getElementById('row'), six=document.getElementById('six');
+const picksText=document.getElementById('picksText'), nav=document.getElementById('nav');
+row.innerHTML=Object.keys(SCREENS).map(s=>`<figure class="fig">${phone(s,state)}<figcaption>${NAMES[s]}</figcaption></figure>`).join('');
+six.innerHTML=['light','dusk'].flatMap(m=>['sea','peri','blush'].map(c=>
+  `<div class="mini" role="button" tabindex="0" data-m="${m}" data-c="${c}" aria-pressed="false">${phone('welcome',{...state,mood:m,col:c})}<span class="mini-cap">${SHORT.mood[m]} &middot; ${SHORT.col[c]}</span></div>`)).join('');
+
+function apply(){
+  row.querySelectorAll('.phone').forEach(p=>Object.assign(p.dataset,state));
+  six.querySelectorAll('.phone').forEach(p=>{p.dataset.pic=state.pic;p.dataset.type=state.type});
+  six.querySelectorAll('.mini').forEach(m=>m.setAttribute('aria-pressed',String(m.dataset.m===state.mood&&m.dataset.c===state.col)));
+  document.querySelectorAll('.seg input').forEach(i=>{i.checked=state[i.name]===i.value});
+  picksText.textContent=['mood','col','pic','type'].map(k=>LAB[k][state[k]]).join(' \u00B7 ');
+}
+document.getElementById('controls').addEventListener('change',e=>{
+  if(e.target.name in state){state[e.target.name]=e.target.value;apply()}
+});
+document.getElementById('controls').addEventListener('submit',e=>e.preventDefault());
+function pickMini(m){
+  state.mood=m.dataset.m;state.col=m.dataset.c;apply();
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  document.getElementById('stage').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
+}
+six.addEventListener('click',e=>{const m=e.target.closest('.mini');if(m)pickMini(m)});
+six.addEventListener('keydown',e=>{
+  const m=e.target.closest('.mini');
+  if(m&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pickMini(m)}
+});
+
+const ro=new ResizeObserver(es=>{for(const e of es)e.target.style.setProperty('--s',e.contentRect.width/413)});
+document.querySelectorAll('.phone').forEach(p=>ro.observe(p));
+
+function checkNav(){nav.classList.toggle('show',row.scrollWidth>row.clientWidth+4)}
+new ResizeObserver(checkNav).observe(row);
+const step=d=>{const f=row.querySelector('.fig');row.scrollBy({left:d*(f.offsetWidth+20),behavior:'smooth'})};
+document.getElementById('prev').addEventListener('click',()=>step(-1));
+document.getElementById('next').addEventListener('click',()=>step(1));
+
+const copyBtn=document.getElementById('copy');
+copyBtn.addEventListener('click',async()=>{
+  let ok=false;
+  try{await navigator.clipboard.writeText(picksText.textContent);ok=true}catch(err){
+    try{const r=document.createRange();r.selectNodeContents(picksText);const s=getSelection();s.removeAllRanges();s.addRange(r)}catch(e2){}
+  }
+  copyBtn.textContent=ok?'Copied':'Selected, now copy';
+  setTimeout(()=>{copyBtn.textContent='Copy'},1800);
+});
+apply();
+</script>
+</body>
+</html>
